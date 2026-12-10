@@ -70,6 +70,11 @@ backend in the browser.
 `netlify.toml` builds it on push. The published headers set
 `connect-src 'none'`, so the page provably cannot call anything.
 
+To connect it the first time: on Netlify, **Add new site → Import an existing
+project → GitHub → clawkey**. The build command and publish directory come from
+`netlify.toml`, so there is nothing to fill in, and no environment variables to
+set — the demo has no secrets to give it. Every push to `main` redeploys.
+
 ## Why a vault instead of `.env`
 
 | `.env` on disk | clawkey + 1Claw |
