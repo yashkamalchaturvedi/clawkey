@@ -1,0 +1,17 @@
+# The demo session: each line is typed into a real shell against the real vault.
+# Re-record with `make demo`.
+clawkey list
+~wait 2.4
+~type clawkey add vercel/deploy --every 90 --note "blog deploy hook"
+~expect Value for
+~type vercel_tok_9fQ2xLm4Rz7KpB1sW
+~expect Added
+~wait 2.6
+clawkey rotate github/ci --generate --disable-old
+~wait 2.6
+clawkey history github/ci
+~wait 2.4
+clawkey exec -s openai/prod:OPENAI_API_KEY -- node -e "console.log('key length:', process.env.OPENAI_API_KEY.length)"
+~wait 2.4
+clawkey doctor
+~wait 3.4

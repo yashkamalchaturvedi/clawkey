@@ -1,0 +1,35 @@
+{
+  "name": "clawkey",
+  "version": "1.0.0",
+  "description": "Personal API key manager on top of the 1Claw vault",
+  "type": "module",
+  "bin": {
+    "clawkey": "bin/clawkey.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@1claw/sdk": "^0.63.7"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.1.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yashkamalchaturvedi/clawkey.git"
+  },
+  "homepage": "https://github.com/yashkamalchaturvedi/clawkey#readme",
+  "keywords": [
+    "1claw",
+    "api-keys",
+    "secrets",
+    "vault",
+    "rotation",
+    "cli"
+  ],
+  "scripts": {
+    "build": "node build-static.mjs"
+  }
+}

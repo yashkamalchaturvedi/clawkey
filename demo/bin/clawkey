@@ -1,0 +1,3 @@
+#!/bin/sh
+# Lets the demo (and a quick try-out) say `clawkey` without a global install.
+exec node "$(cd "$(dirname "$0")/../.." && pwd)/bin/clawkey.mjs" "$@"

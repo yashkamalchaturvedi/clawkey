@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clawkey — API keys in the 1Claw vault</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="brand-name">clawkey</span>
+      <span id="mode" class="badge">…</span>
+    </div>
+
+    <div class="side-block">
+      <p class="side-label">Vault</p>
+      <div class="vault" id="vault-card"></div>
+    </div>
+
+    <nav class="side-block" id="filters" aria-label="Filter credentials">
+      <p class="side-label">Credentials</p>
+    </nav>
+
+    <div class="side-foot">
+      <button id="health-btn" class="agent" type="button" title="Check this agent's identity and policy"></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="page-head">
+      <div class="page-head-text">
+        <h1 id="page-title">API keys</h1>
+        <p class="lede" id="page-lede"></p>
+      </div>
+      <div class="head-actions">
+        <button id="reset" class="btn ghost hidden" title="Restore the demo fixture">Reset demo</button>
+        <button id="refresh" class="btn ghost" title="Reload from the vault">Refresh</button>
+        <button id="add-btn" class="btn primary">New credential</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="search">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="search" type="search" placeholder="Search name or service…" autocomplete="off" spellcheck="false">
+      </div>
+      <span class="spacer"></span>
+      <label class="sort">
+        <span class="dim">Sort</span>
+        <select id="sort">
+          <option value="name">Name</option>
+          <option value="rotation">Rotation due</option>
+          <option value="rotated">Last rotated</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="col-name">Name</th>
+            <th class="col-secret">Secret</th>
+            <th class="col-ver">Version</th>
+            <th class="col-rot">Rotation</th>
+            <th class="col-when">Last rotated</th>
+            <th class="col-menu"><span class="sr">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" class="empty hidden"></div>
+    </div>
+
+    <section class="activity">
+      <button class="activity-head" id="activity-toggle" aria-expanded="true">
+        <span class="chev" aria-hidden="true"></span>
+        <strong>Activity</strong>
+        <span class="dim">every 1Claw call this page makes</span>
+      </button>
+      <ol id="log" class="log"></ol>
+    </section>
+  </main>
+
+  <aside class="detail" id="detail" aria-label="Credential detail"></aside>
+
+</div>
+
+<dialog id="dialog" class="sheet"></dialog>
+<div id="menu" class="menu hidden" role="menu"></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
