@@ -143,6 +143,10 @@ export function promptHidden(label) {
     stdin.setEncoding("utf8");
 
     let value = "";
+    // Arrow/Home/End/Delete send escape sequences. Without this, their tail
+    // ("[D", "[3~", …) lands in the secret as literal characters and the mask
+    // gives no hint that it happened.
+    let escape = 0;
     const cleanup = () => {
       stdin.setRawMode(wasRaw ?? false);
       stdin.pause();
@@ -151,6 +155,19 @@ export function promptHidden(label) {
 
     const onData = (chunk) => {
       for (const ch of chunk) {
+        if (escape === 1) {
+          escape = ch === "[" || ch === "O" ? 2 : 0;
+          continue;
+        }
+        if (escape === 2) {
+          // CSI: parameter and intermediate bytes, then a final byte @ to ~
+          if (ch >= "@" && ch <= "~") escape = 0;
+          continue;
+        }
+        if (ch === "\u001b") {
+          escape = 1;
+          continue;
+        }
         if (ch === "\r" || ch === "\n") {
           stdout.write("\n");
           cleanup();

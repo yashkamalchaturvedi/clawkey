@@ -70,6 +70,12 @@ cf_live_8Qz4Rm2tKpW7bXnD
 > history, not in a file, and not in this recording. It goes straight into the
 > vault, and I get back a masked confirmation and a rotation schedule.
 
+If you fumble it, **backspace works** — hold it down to clear the line and start
+the value again. Arrow keys do nothing, on purpose, so they cannot corrupt what
+you have typed. The character count in the confirmation should read `24 chars`;
+if it doesn't, you typed something extra — delete it and retake:
+`clawkey rm cloudflare/dns --yes`.
+
 **Point at:** `typed (not echoed)` and `rotate every 60 days`.
 
 ---
@@ -160,6 +166,7 @@ rather than `doctor`.
 | What you see | Why | Fix |
 |---|---|---|
 | `already exists at v1` on `add` | you recorded a take already | `clawkey rm cloudflare/dns --yes`, or use another name |
+| the confirmation says the wrong character count | a stray keystroke went in | `clawkey rm cloudflare/dns --yes` and retake |
 | `bad or missing token` in the browser | the page was reloaded by hand | use the `?t=…` URL from the terminal again |
 | `policy` error on any command | the agent's grant doesn't cover that path | `clawkey doctor` shows the policy it has |
 | the rotation column is all green | everything was seeded today | expected — `github/ci` is the only one on a short schedule, and it is the row scene 6 rotates |
