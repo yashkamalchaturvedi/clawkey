@@ -67,6 +67,10 @@ built-in, so the hosted page cannot quietly grow a server dependency. The same
 `web/lib/local-api.js`, which mirrors the server's routes against the demo
 backend in the browser.
 
+The hosted page also carries a short explainer above the dashboard, because
+anyone opening the link arrives at a screen full of credentials with no idea
+what they are looking at. The local dashboard does not — you already know.
+
 `netlify.toml` builds it on push. The published headers set
 `connect-src 'none'`, so the page provably cannot call anything.
 
