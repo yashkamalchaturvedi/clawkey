@@ -293,6 +293,94 @@ Without `:VAR` the variable name is derived from the credential name
 environment — no `.env` file is written and nothing is printed. Add `--quiet` to
 drop the banner.
 
+## How 1Claw is used
+
+1Claw is not a detail in this project — it is the whole storage layer. `clawkey`
+has no database, no cache and no key file of its own. Every read goes to the
+vault, every write goes to the vault, and nothing is kept between commands.
+
+### Getting permission
+
+`clawkey pair` runs a pairing ceremony through `AgentsResource.pair()`
+([`src/commands/setup.mjs`](src/commands/setup.mjs)). It generates an Ed25519
+keypair locally, sends 1Claw the **public** half along with the access it wants,
+then prints a `SHA256:` fingerprint and an approval URL. You compare the
+fingerprint on 1Claw's page and approve; `clawkey` polls until then and collects
+its own API key over the wire.
+
+The API key is never emailed, pasted or printed. The private key stays in
+`~/.clawkey/identity.pem` at mode `600`.
+
+### The blast radius is fixed at pairing time
+
+```js
+{ vault: "default", path: "apikeys/**", permissions: ["read", "write", "delete"] }
+```
+
+1Claw creates that policy on approval, and it is the entire boundary. This is
+not theoretical: credentials elsewhere in the same vault are invisible to this
+agent — `clawkey list` cannot see them and `clawkey rm` cannot touch them.
+
+### What each command calls
+
+| clawkey | 1Claw SDK |
+|---|---|
+| `list` | `vault.list()` then `secrets.list(vaultId, "apikeys/")` |
+| `add` | `secrets.set(vaultId, path, value, { type, metadata })` |
+| `rotate --generate` | `secrets.rotateGenerate(vaultId, path, { length, charset })` |
+| `rotate` (pasted value) | `secrets.rotate(vaultId, path, value, …)` |
+| `get`, `exec` | `secrets.get` / `secrets.getVersion` |
+| `history` | `secrets.listVersions` |
+| `disable --version N` | `secrets.disableVersion` |
+| `rm` | `secrets.delete` |
+| `doctor` | `agents.getSelf()`, `access.listGrants(vaultId)`, and a write canary |
+
+### Why `rotateGenerate` is the default
+
+`secrets.rotateGenerate` creates the new value **inside the vault**. It never
+travels to your machine, never lands in a variable in this process, and never
+reaches your terminal or your shell history. `clawkey` only falls back to
+generating locally when you are changing metadata at the same time, because that
+needs a round trip anyway.
+
+### The rotation schedule is clawkey's idea, stored in 1Claw
+
+1Claw has no concept of "replace this every 90 days". `clawkey` keeps it as
+ordinary metadata on the secret:
+
+```json
+"metadata": {
+  "rotate_every_days": 90,
+  "service": "github",
+  "note": "deploy workflow",
+  "managed_by": "clawkey"
+}
+```
+
+Everything amber and red is computed locally in
+[`src/rotation.mjs`](src/rotation.mjs) from `rotated_at` against that number.
+Because the policy lives in the vault rather than in a local config file, it
+travels with the secret: pair a second machine and it sees the same schedule
+immediately, with nothing to sync.
+
+Versioning belongs to 1Claw too. Rotating adds a version and the previous one
+stays readable until `disableVersion` retires it — that gap is the rollback
+window, and it is why `rotate` does not disable the old version unless you ask.
+
+### One quirk worth knowing
+
+`secrets.list()` returns **one row per version**, not one per path, so five
+credentials with history arrive as twenty rows. `listEntries()` in
+[`src/client.mjs`](src/client.mjs) groups them by path, taking the highest
+version as live, the newest `created_at` as "last rotated" and the oldest as
+"added".
+
+### In demo mode
+
+[`src/demo.mjs`](src/demo.mjs) mimics every one of these calls against a fixture
+and tags each one `[simulated]`. Same UI, same Activity log, no vault and no
+network — which is what makes the hosted page safe to publish.
+
 ## What is stored where
 
 | Thing | Where | Mode |
