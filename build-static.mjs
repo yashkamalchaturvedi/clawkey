@@ -48,11 +48,13 @@ const intro = `
     ${repo ? `<a class="site-link" href="${repo}">Source on GitHub</a>` : ""}
   </header>
   <div class="intro-body">
-    <h1 class="intro-title">A place to keep API keys — and a nudge to replace them.</h1>
-    <p class="intro-sub">
-      Most API keys end up in a <code>.env</code> file on three different machines,
-      and nobody remembers how old they are.
-    </p>
+    <div class="intro-lede">
+      <h1 class="intro-title">A place to keep API keys — and a nudge to replace them.</h1>
+      <p class="intro-sub">
+        Most API keys end up in a <code>.env</code> file on three different machines,
+        and nobody remembers how old they are.
+      </p>
+    </div>
     <ol class="intro-steps">
       <li>
         <b>Keys live in a vault</b>
@@ -113,7 +115,7 @@ await writeFile(
 /* No rules or boxes on these: directly above a real table, any horizontal rule
    reads as a column heading that failed to render. */
 .intro-steps {
-  list-style: none; counter-reset: step; margin: 0; padding: 0; max-width: 1000px;
+  list-style: none; counter-reset: step; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px;
 }
 .intro-steps li { counter-increment: step; }
@@ -133,6 +135,18 @@ await writeFile(
 }
 
 .intro + .app { border-top: 1px solid var(--line); }
+
+/* Wide enough for two columns: the heading keeps a readable measure on the
+   left and the three points fill the right, instead of the whole block
+   hugging the left edge with a few hundred pixels of nothing beside it. */
+@media (min-width: 1100px) {
+  .intro-body {
+    display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
+    gap: 56px; align-items: start;
+  }
+  .intro-sub { margin-bottom: 0; }
+  .intro-steps { grid-template-columns: 1fr; gap: 15px; }
+}
 
 @media (max-width: 720px) {
   .intro { --gutter: 16px; }
