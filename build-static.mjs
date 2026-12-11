@@ -43,33 +43,27 @@ html = html.replace(
 // page has to say what it is before it shows anything.
 const intro = `
 <section class="intro">
-  <p class="intro-eyebrow">clawkey</p>
   <h1 class="intro-title">A place to keep API keys — and a nudge to replace them.</h1>
   <p class="intro-sub">
     Most API keys end up in a <code>.env</code> file on three different machines,
-    and nobody remembers how old they are. This keeps them in one vault and
-    shows you which ones are overdue.
+    and nobody remembers how old they are.
   </p>
   <ol class="intro-steps">
     <li>
       <b>Keys live in a vault</b>
-      <span>One copy, in 1Claw — not scattered across files, notes and chat history.</span>
+      <span>One copy, in 1Claw — not scattered across files and chat history.</span>
     </li>
     <li>
       <b>Each key has an age</b>
-      <span>Give one a schedule, say every 90 days. Its row turns amber when it is
-      close and red once it is late.</span>
+      <span>Set a schedule. The row turns amber when it is close, red once late.</span>
     </li>
     <li>
       <b>Replacing one is a click</b>
-      <span>The new value is generated inside the vault, so it never reaches your
-      laptop. The old version stays readable until you switch it off.</span>
+      <span>The new value is generated in the vault and never reaches your laptop.</span>
     </li>
   </ol>
   <p class="intro-note">
-    Everything below is the real screen, with made-up data. This page has no vault
-    and makes no network calls at all. Run it on your own machine and it points at
-    your own.${repo ? ` <a href="${repo}">Source on GitHub</a>.` : ""}
+    Below is the real screen with made-up data — no vault, no network calls.${repo ? ` <a href="${repo}">Source on GitHub</a>.` : ""}
   </p>
 </section>
 `;
@@ -80,62 +74,55 @@ await writeFile(
   join(out, "styles.css"),
   (await readFile(join(out, "styles.css"), "utf8")) +
     `
-/* hosted build only — the explainer above the dashboard */
+/* hosted build only — the explainer above the dashboard.
+   Kept deliberately short: this sits on top of the actual product, and every
+   pixel it takes is a credential the visitor cannot see without scrolling. */
 .intro {
-  max-width: 760px;
+  max-width: 820px;
   margin: 0 auto;
-  padding: 56px 24px 40px;
+  padding: 34px 24px 24px;
   text-align: center;
 }
-.intro-eyebrow {
-  margin: 0 0 14px;
-  font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
-  color: var(--faint);
-}
 .intro-title {
-  margin: 0 0 14px;
-  font-size: 30px; font-weight: 600; line-height: 1.22; letter-spacing: -.022em;
+  margin: 0 0 9px;
+  font-size: 25px; font-weight: 600; line-height: 1.26; letter-spacing: -.021em;
   color: var(--ink);
 }
 .intro-sub {
-  margin: 0 auto 32px; max-width: 54ch;
-  font-size: 15px; line-height: 1.6; color: var(--dim);
+  margin: 0 auto 20px; max-width: 58ch;
+  font-size: 14px; line-height: 1.55; color: var(--dim);
 }
 .intro-sub code {
-  font-family: var(--mono); font-size: 13px;
+  font-family: var(--mono); font-size: 12.5px;
   background: var(--panel-2); padding: 1px 5px; border-radius: 4px; color: var(--ink-2);
 }
 .intro-steps {
   list-style: none; counter-reset: step;
-  margin: 0 0 30px; padding: 0;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: left;
+  margin: 0 0 16px; padding: 0;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left;
 }
-.intro-steps li {
-  counter-increment: step;
-  border: 1px solid var(--line); border-radius: 10px;
-  background: var(--panel); padding: 16px 16px 18px;
+.intro-steps li { padding-top: 11px; border-top: 1px solid var(--line); counter-increment: step; }
+.intro-steps b {
+  display: block; margin-bottom: 3px;
+  font-size: 13px; font-weight: 600; color: var(--ink);
 }
-.intro-steps li::before {
-  content: counter(step);
-  display: flex; align-items: center; justify-content: center;
-  width: 22px; height: 22px; margin-bottom: 11px; border-radius: 50%;
-  background: var(--panel-2); color: var(--dim);
-  font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+.intro-steps b::before {
+  content: counter(step) ". ";
+  color: var(--faint); font-variant-numeric: tabular-nums;
 }
-.intro-steps b { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 600; }
-.intro-steps span { font-size: 13px; line-height: 1.55; color: var(--dim); }
-.intro-note {
-  margin: 0; padding: 13px 18px;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
-  font-size: 12.5px; line-height: 1.55; color: var(--dim); text-align: left;
-}
+.intro-steps span { font-size: 12.5px; line-height: 1.5; color: var(--dim); }
+.intro-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
 .intro-note a { color: var(--info); }
 
 .intro + .app { border-top: 1px solid var(--line); }
-/* The intro makes the whole page scroll, so the panes must not stick to the
-   viewport — but only where they are still columns. Narrower than this the
-   detail pane is a fixed bottom sheet, and overriding it to static dropped the
-   sheet off the end of the page, so tapping a row did nothing at all. */
+
+@media (max-width: 720px) {
+  .intro { padding: 26px 16px 20px; text-align: left; }
+  .intro-title { font-size: 21px; }
+  .intro-sub { margin-bottom: 18px; }
+  .intro-steps { grid-template-columns: 1fr; gap: 12px; }
+}
+
 @media (min-width: 1101px) {
   .intro + .app .sidebar, .intro + .app .detail { position: static; height: auto; }
 }
