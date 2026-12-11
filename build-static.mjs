@@ -43,28 +43,32 @@ html = html.replace(
 // page has to say what it is before it shows anything.
 const intro = `
 <section class="intro">
-  <h1 class="intro-title">A place to keep API keys — and a nudge to replace them.</h1>
-  <p class="intro-sub">
-    Most API keys end up in a <code>.env</code> file on three different machines,
-    and nobody remembers how old they are.
-  </p>
-  <ol class="intro-steps">
-    <li>
-      <b>Keys live in a vault</b>
-      <span>One copy, in 1Claw — not scattered across files and chat history.</span>
-    </li>
-    <li>
-      <b>Each key has an age</b>
-      <span>Set a schedule. The row turns amber when it is close, red once late.</span>
-    </li>
-    <li>
-      <b>Replacing one is a click</b>
-      <span>The new value is generated in the vault and never reaches your laptop.</span>
-    </li>
-  </ol>
-  <p class="intro-note">
-    Below is the real screen with made-up data — no vault, no network calls.${repo ? ` <a href="${repo}">Source on GitHub</a>.` : ""}
-  </p>
+  <header class="site-head">
+    <span class="site-brand"><span class="mark" aria-hidden="true"></span>clawkey</span>
+    ${repo ? `<a class="site-link" href="${repo}">Source on GitHub</a>` : ""}
+  </header>
+  <div class="intro-body">
+    <h1 class="intro-title">A place to keep API keys — and a nudge to replace them.</h1>
+    <p class="intro-sub">
+      Most API keys end up in a <code>.env</code> file on three different machines,
+      and nobody remembers how old they are.
+    </p>
+    <ol class="intro-steps">
+      <li>
+        <b>Keys live in a vault</b>
+        <span>One copy, in 1Claw — not scattered across files and chat history.</span>
+      </li>
+      <li>
+        <b>Each key has an age</b>
+        <span>Set a schedule. The row turns amber when it is close, red once late.</span>
+      </li>
+      <li>
+        <b>Replacing one is a click</b>
+        <span>The new value is generated in the vault and never reaches your laptop.</span>
+      </li>
+    </ol>
+  </div>
+  <p class="demo-caption">Below is the real screen, with made-up data — no vault, no network calls.</p>
 </section>
 `;
 html = html.replace('<div class="app">', `${intro}<div class="app">`);
@@ -74,36 +78,47 @@ await writeFile(
   join(out, "styles.css"),
   (await readFile(join(out, "styles.css"), "utf8")) +
     `
-/* hosted build only — the explainer above the dashboard.
-   Kept deliberately short: this sits on top of the actual product, and every
-   pixel it takes is a credential the visitor cannot see without scrolling. */
-.intro {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 34px 24px 24px;
-  text-align: center;
+/* Hosted build only — the header and explainer above the dashboard.
+   Everything here hangs off one left edge, 18px, the same one the sidebar's
+   logo sits on. The previous version was a centred 820px block, so its edges
+   landed at 223px and 247px and lined up with nothing below them. */
+.intro { --gutter: 18px; }
+
+.site-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 13px var(--gutter);
+  border-bottom: 1px solid var(--line);
 }
+.site-brand {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 600; font-size: 14px; letter-spacing: -.01em; color: var(--ink);
+}
+.site-link { font-size: 12.5px; color: var(--dim); text-decoration: none; }
+.site-link:hover { color: var(--ink); text-decoration: underline; }
+
+.intro-body { padding: 30px var(--gutter) 26px; }
 .intro-title {
-  margin: 0 0 9px;
+  margin: 0 0 10px; max-width: 34ch;
   font-size: 25px; font-weight: 600; line-height: 1.26; letter-spacing: -.021em;
   color: var(--ink);
 }
 .intro-sub {
-  margin: 0 auto 20px; max-width: 58ch;
+  margin: 0 0 24px; max-width: 62ch;
   font-size: 14px; line-height: 1.55; color: var(--dim);
 }
 .intro-sub code {
   font-family: var(--mono); font-size: 12.5px;
   background: var(--panel-2); padding: 1px 5px; border-radius: 4px; color: var(--ink-2);
 }
+/* No rules or boxes on these: directly above a real table, any horizontal rule
+   reads as a column heading that failed to render. */
 .intro-steps {
-  list-style: none; counter-reset: step;
-  margin: 0 0 16px; padding: 0;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left;
+  list-style: none; counter-reset: step; margin: 0; padding: 0; max-width: 1000px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px;
 }
-.intro-steps li { padding-top: 11px; border-top: 1px solid var(--line); counter-increment: step; }
+.intro-steps li { counter-increment: step; }
 .intro-steps b {
-  display: block; margin-bottom: 3px;
+  display: block; margin-bottom: 4px;
   font-size: 13px; font-weight: 600; color: var(--ink);
 }
 .intro-steps b::before {
@@ -111,27 +126,26 @@ await writeFile(
   color: var(--faint); font-variant-numeric: tabular-nums;
 }
 .intro-steps span { font-size: 12.5px; line-height: 1.5; color: var(--dim); }
-.intro-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
-.intro-note a { color: var(--info); }
+
+.demo-caption {
+  margin: 0; padding: 0 var(--gutter) 14px;
+  font-size: 12px; line-height: 1.5; color: var(--faint);
+}
 
 .intro + .app { border-top: 1px solid var(--line); }
 
 @media (max-width: 720px) {
-  .intro { padding: 26px 16px 20px; text-align: left; }
+  .intro { --gutter: 16px; }
+  .intro-body { padding: 24px var(--gutter) 20px; }
   .intro-title { font-size: 21px; }
-  .intro-sub { margin-bottom: 18px; }
-  .intro-steps { grid-template-columns: 1fr; gap: 12px; }
+  .intro-sub { margin-bottom: 20px; }
+  .intro-steps { grid-template-columns: 1fr; gap: 14px; }
 }
 
 @media (min-width: 1101px) {
   .intro + .app .sidebar, .intro + .app .detail { position: static; height: auto; }
 }
 
-@media (max-width: 720px) {
-  .intro { padding: 36px 16px 28px; }
-  .intro-title { font-size: 23px; }
-  .intro-steps { grid-template-columns: 1fr; }
-}
 `,
 );
 
