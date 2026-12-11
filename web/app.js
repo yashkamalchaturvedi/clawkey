@@ -1,4 +1,4 @@
-// clawkey dashboard. Every action here is a 1Claw SDK call on the server side —
+// clawkey dashboard. Every action here is a 1Claw SDK call on the server side,
 // the Activity list names the call so the page never looks like magic.
 
 const $ = (id) => document.getElementById(id);
@@ -36,8 +36,8 @@ const icon = (name, label) => {
 
 /* ── transport ───────────────────────────────────────────────────────── */
 
-// Two transports behind one call: the local clawkey server, or — in the hosted
-// static build — the demo backend running in this page, with no server at all.
+// Two transports behind one call: the local clawkey server, or (in the hosted
+// static build) the demo backend running in this page, with no server at all.
 async function httpCall(path, { method = "GET", body } = {}) {
   const res = await fetch(`api/${path}`, {
     method,
@@ -96,7 +96,7 @@ const plural = (n, word) => `${n} ${Math.abs(n) === 1 ? word : word + "s"}`;
 
 function ago(iso) {
   const sec = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (!Number.isFinite(sec)) return "—";
+  if (!Number.isFinite(sec)) return "unknown";
   if (sec < 90) return "just now";
   const mins = Math.round(sec / 60);
   if (mins < 60) return `${mins}m ago`;
@@ -283,7 +283,7 @@ function renderTable() {
   if (!list.length) {
     empty.textContent = STATE.entries.length
       ? "Nothing matches that filter."
-      : `No credentials in ${STATE.prefix} yet — add one with “New credential”, or run clawkey add on the command line.`;
+      : `No credentials in ${STATE.prefix} yet. Add one with “New credential”, or run clawkey add on the command line.`;
   }
 }
 
@@ -442,7 +442,7 @@ function renderVersions(entry) {
       off.addEventListener("click", async () => {
         try {
           await api("disable", { method: "POST", body: { name: entry.name, version: version.version } });
-          toast(`v${version.version} disabled — it can no longer be read`);
+          toast(`v${version.version} disabled. It can no longer be read`);
           await loadVersions(entry.name);
           await refresh(true);
         } catch (err) { toast(err.message, "err"); }
@@ -469,13 +469,13 @@ function explainer() {
   h.textContent = "What this page is";
   const p = document.createElement("p");
   p.textContent = STATE?.mode === "demo"
-    ? "A self-contained demo — nothing here touches a real vault, and the Activity list marks every call [simulated]."
+    ? "A self-contained demo. Nothing here touches a real vault, and the Activity list marks every call [simulated]."
     : "A window onto one folder of your 1Claw vault. clawkey never stores a secret itself; it asks the vault each time.";
   const ol = document.createElement("ol");
   for (const step of [
     "Each row is one credential, kept at a path in the vault folder shown on the left.",
     "Secrets are versioned. Rotating adds a new version; the old one stays readable until you disable it.",
-    "A rotation policy is just metadata — the age bar and the Overdue count come from it.",
+    "A rotation policy is just metadata. The age bar and the Overdue count come from it.",
     "Values are fetched only when you press Reveal or Copy, and are never written to disk.",
     "Everything here is also a CLI command: list, add, rotate, exec, history, rm.",
   ]) {
@@ -736,7 +736,7 @@ function openAdd() {
           note: valueOf(body, "note"),
         },
       });
-      toast(`${result.name} added as v${result.version} — ${result.origin}`);
+      toast(`${result.name} added as v${result.version}, ${result.origin}`);
       await refresh(true);
       select(result.name);
     },
@@ -774,7 +774,7 @@ function openRotate(entry) {
       });
       const note = document.createElement("p");
       note.className = "note";
-      note.textContent = "Generating without changing metadata uses secrets.rotateGenerate — the new value is made inside the vault and never crosses the network.";
+      note.textContent = "Generating without changing metadata uses secrets.rotateGenerate. The new value is made inside the vault and never crosses the network.";
       body.append(note);
     },
     async onConfirm(body) {
@@ -791,7 +791,7 @@ function openRotate(entry) {
           disableOld: checkedOf(body, "disableOld"),
         },
       });
-      toast(`${result.name} v${result.from} → v${result.to} — ${result.origin}`);
+      toast(`${result.name} v${result.from} → v${result.to}, ${result.origin}`);
       await refresh(true);
       if (SELECTED === entry.name) await loadVersions(entry.name);
     },
@@ -872,7 +872,7 @@ async function refresh(quiet = false) {
   STATE = await api("state");
   $("reset").classList.toggle("hidden", STATE.mode !== "demo");
   $("page-lede").textContent = STATE.mode === "demo"
-    ? "Demo data — no vault, no network. Every call below is marked [simulated]."
+    ? "Demo data. No vault, no network. Every call below is marked [simulated]."
     : `Credentials clawkey keeps in ${STATE.prefix} of your 1Claw vault. Values are read from the vault only when you ask, and are never written to disk.`;
   render();
   if (!quiet) toast(`${STATE.entries.length} credentials loaded`);

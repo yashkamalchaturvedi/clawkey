@@ -1,4 +1,4 @@
-/* clawkey dashboard — layout follows the convention every key manager uses:
+/* clawkey dashboard. Layout follows the convention every key manager uses:
    vault sidebar, a table of credentials, a detail pane for the selected one. */
 
 :root {
@@ -418,7 +418,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
 
 /* ── narrow ───────────────────────────────────────────────────────────── */
 
-/* Below three columns the detail pane becomes a sheet, but the sidebar stays —
+/* Below three columns the detail pane becomes a sheet, but the sidebar stays.
    collapsing it this early was what made the page look scrambled. */
 @media (max-width: 1100px) {
   .app { grid-template-columns: 232px minmax(0, 1fr); }
@@ -431,7 +431,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
   .app.has-selection .detail { display: block; }
 }
 
-/* Too narrow for a column of its own: the sidebar becomes a header bar —
+/* Too narrow for a column of its own: the sidebar becomes a header bar.
    identity on one line, the filters as a scrolling row of chips under it. */
 @media (max-width: 860px) {
   .app { grid-template-columns: minmax(0, 1fr); }

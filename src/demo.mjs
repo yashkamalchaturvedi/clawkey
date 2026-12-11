@@ -75,7 +75,7 @@ export function demoBackend() {
         vault: { id: "demo-vault", name: "demo" },
         prefix: "apikeys/",
         agent: { id: "demo-agent", source: "fixture data" },
-        base_url: "(no network — nothing here is real)",
+        base_url: "(no network, nothing here is real)",
         entries: store.map(shape),
       };
     },
@@ -159,7 +159,7 @@ export function demoBackend() {
 
     async disable(name, version) {
       const entry = find(name);
-      if (live(entry).version === Number(version)) throw new ClawkeyError(`v${version} is the live version — rotate first`, 409);
+      if (live(entry).version === Number(version)) throw new ClawkeyError(`v${version} is the live version, rotate first`, 409);
       const target = entry.versions.find((v) => v.version === Number(version));
       if (!target) throw new ClawkeyError(`no v${version}`, 404);
       target.disabled = true;

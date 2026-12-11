@@ -24,7 +24,7 @@ export function toName(path, prefix) {
   return path.startsWith(prefix) ? path.slice(prefix.length) : path;
 }
 
-/** `openai/prod` → `openai` — the service, used for grouping. */
+/** `openai/prod` gives `openai`, the service, used for grouping. */
 export function serviceOf(name) {
   const [service] = name.split("/");
   return name.includes("/") ? service : "(ungrouped)";

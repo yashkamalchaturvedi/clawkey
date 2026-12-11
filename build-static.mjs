@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Build the hosted demo: the same dashboard, with the demo backend running in
-// the page instead of behind a server. No vault, no agent key, no functions —
+// the page instead of behind a server. No vault, no agent key, no functions,
 // the output is plain static files, which is the only honest way to host this.
 //
 //   node build-static.mjs [outdir]        default: dist
@@ -24,7 +24,7 @@ await mkdir(join(out, "lib"), { recursive: true });
 
 for (const file of LIB) {
   const source = await readFile(join(root, "src", file), "utf8");
-  if (/from "node:/.test(source)) throw new Error(`${file} imports a node: built-in — it cannot ship to the browser`);
+  if (/from "node:/.test(source)) throw new Error(`${file} imports a node: built-in, so it cannot ship to the browser`);
   await writeFile(join(out, "lib", file), source);
 }
 await cp(join(root, "web", "lib", "local-api.js"), join(out, "lib", "local-api.js"));
@@ -34,8 +34,8 @@ await cp(join(root, "web", "app.js"), join(out, "app.js"));
 let html = await readFile(join(root, "web", "index.html"), "utf8");
 html = html.replace('<html lang="en">', '<html lang="en" data-mode="static">');
 html = html.replace(
-  "<title>clawkey — API keys in the 1Claw vault</title>",
-  `<title>clawkey — API key manager for 1Claw</title>
+  "<title>clawkey: API keys in the 1Claw vault</title>",
+  `<title>clawkey: API key manager for 1Claw</title>
 <meta name="description" content="A CLI and dashboard for organising and rotating API keys stored in a 1Claw vault. This page is a self-contained demo: no vault, no network.">
 <meta name="robots" content="index, follow">`,
 );
@@ -49,7 +49,7 @@ const intro = `
   </header>
   <div class="intro-body">
     <div class="intro-lede">
-      <h1 class="intro-title">A place to keep API keys — and a nudge to replace them.</h1>
+      <h1 class="intro-title">A place to keep API keys, and a nudge to replace them.</h1>
       <p class="intro-sub">
         Most API keys end up in a <code>.env</code> file on three different machines,
         and nobody remembers how old they are.
@@ -58,7 +58,7 @@ const intro = `
     <ol class="intro-steps">
       <li>
         <b>Keys live in a vault</b>
-        <span>One copy, in 1Claw — not scattered across files and chat history.</span>
+        <span>One copy, in 1Claw. Not scattered across files and chat history.</span>
       </li>
       <li>
         <b>Each key has an age</b>
@@ -70,7 +70,7 @@ const intro = `
       </li>
     </ol>
   </div>
-  <p class="demo-caption">Below is the real screen, with made-up data — no vault, no network calls.</p>
+  <p class="demo-caption">Below is the real screen, with made-up data. No vault, no network calls.</p>
 </section>
 `;
 html = html.replace('<div class="app">', `${intro}<div class="app">`);
@@ -80,7 +80,7 @@ await writeFile(
   join(out, "styles.css"),
   (await readFile(join(out, "styles.css"), "utf8")) +
     `
-/* Hosted build only — the header and explainer above the dashboard.
+/* Hosted build only. The header and explainer above the dashboard.
    Everything here hangs off one left edge, 18px, the same one the sidebar's
    logo sits on. The previous version was a centred 820px block, so its edges
    landed at 223px and 247px and lined up with nothing below them. */
@@ -133,6 +133,15 @@ await writeFile(
   margin: 0; padding: 0 var(--gutter) 14px;
   font-size: 12px; line-height: 1.5; color: var(--faint);
 }
+
+/* The dashboard keeps a full-viewport minimum height of its own. With the
+   intro stacked on top, the page was always ~300px taller than the screen and
+   the table grew 271px of empty space under its last row. Let the dashboard
+   take what is left of the viewport instead of a whole one. */
+html { height: 100%; }
+body { min-height: 100%; display: flex; flex-direction: column; }
+.intro { flex: none; }
+.intro + .app { min-height: 0; flex: 1 1 auto; }
 
 .intro + .app { border-top: 1px solid var(--line); }
 
