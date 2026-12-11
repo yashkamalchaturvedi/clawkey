@@ -132,7 +132,13 @@ await writeFile(
 .intro-note a { color: var(--info); }
 
 .intro + .app { border-top: 1px solid var(--line); }
-.intro + .app .sidebar, .intro + .app .detail { position: static; height: auto; }
+/* The intro makes the whole page scroll, so the panes must not stick to the
+   viewport — but only where they are still columns. Narrower than this the
+   detail pane is a fixed bottom sheet, and overriding it to static dropped the
+   sheet off the end of the page, so tapping a row did nothing at all. */
+@media (min-width: 1101px) {
+  .intro + .app .sidebar, .intro + .app .detail { position: static; height: auto; }
+}
 
 @media (max-width: 720px) {
   .intro { padding: 36px 16px 28px; }

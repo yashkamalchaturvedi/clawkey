@@ -279,6 +279,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
 .activity-head[aria-expanded="false"] + .log { display: none; }
 .log li { display: flex; gap: 10px; padding: 2.5px 0; color: var(--ink-2); }
 .log time { color: var(--faint); flex: none; }
+/* Trace lines are long and unbreakable. Without this a flex child refuses to
+   shrink below its content and pushes the whole page wider than the screen. */
+.log li > span { min-width: 0; overflow-wrap: anywhere; }
 .log .err { color: var(--bad); }
 .log .ok { color: var(--ok); }
 .log .sim { color: var(--warn); }
@@ -415,16 +418,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
 
 /* ── narrow ───────────────────────────────────────────────────────────── */
 
+/* Below three columns the detail pane becomes a sheet, but the sidebar stays —
+   collapsing it this early was what made the page look scrambled. */
 @media (max-width: 1100px) {
-  .app { grid-template-columns: 1fr; }
-  .sidebar {
-    position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line);
-    flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px;
-  }
-  .side-block, .side-foot { margin: 0; }
-  #filters { flex-direction: row; flex-wrap: wrap; width: 100%; }
-  #filters .side-label { display: none; }
-  .filter { width: auto; }
+  .app { grid-template-columns: 232px minmax(0, 1fr); }
   .detail {
     display: none;
     position: fixed; inset: auto 0 0 0; height: 82vh; z-index: 30;
@@ -432,11 +429,42 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
     box-shadow: var(--shadow);
   }
   .app.has-selection .detail { display: block; }
+}
+
+/* Too narrow for a column of its own: the sidebar becomes a header bar —
+   identity on one line, the filters as a scrolling row of chips under it. */
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: static; height: auto; overflow: visible;
+    border-right: 0; border-bottom: 1px solid var(--line);
+    flex-direction: row; flex-wrap: wrap; align-items: center;
+    gap: 9px 14px; padding: 10px 16px;
+  }
+  /* Order matters: the filter row takes a line of its own, so anything that
+     should share the identity line has to come before it. */
+  .brand { order: 1; flex: none; padding: 0; }
+  .side-block { margin: 0; }
+  #vault-block { order: 2; flex: none; }
+  #vault-block .side-label { display: none; }
+  #vault-block .vault { flex-direction: row; align-items: baseline; gap: 7px; padding: 0; }
+  .side-foot { order: 3; flex: none; margin: 0 0 0 auto; }
+  .agent { border: 0; background: none; padding: 2px 0; }
+  .agent span { display: none; }
+  .agent b { color: var(--dim); font-weight: 500; }
+  .agent:hover b { color: var(--ink); }
+  #filters {
+    order: 4;
+    flex: 0 0 100%; flex-direction: row; gap: 4px;
+    overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
+  }
+  #filters::-webkit-scrollbar { display: none; }
+  #filters .side-label { display: none; }
+  .filter { width: auto; flex: none; padding: 4px 9px; font-size: 12.5px; }
+  .table .col-secret, .table td.cell-secret { display: none; }
   .page-head { flex-wrap: wrap; padding: 18px 16px 14px; }
   .toolbar, .table-wrap { padding-left: 16px; padding-right: 16px; }
   .activity-head, .log { padding-left: 16px; padding-right: 16px; }
-  .col-secret, .col-when { display: none; }
-  .table td.cell-secret, .table td.cell-when, .table th.col-secret, .table th.col-when { display: none; }
 }
 
 /* A fixed-width table cannot survive a phone: stack each row instead. */
