@@ -399,6 +399,44 @@ Every read, write and rotation is recorded in 1Claw's audit trail, which you can
 query from the dashboard with your user account. (Agent tokens deliberately
 cannot read the org audit log, so `clawkey` does not try to.)
 
+## The videos
+
+Two cuts ship with the project, both built from footage of the real tool
+against a real vault:
+
+| File | Length | What it is |
+|---|---|---|
+| `demo/video/clawkey-explainer.mp4` | 60s | The full walk-through: list, add, rotate, history, exec, the 1Claw vault and agent, the dashboard, doctor |
+| `demo/video/clawkey-trailer.mp4` | 20s | The short version, for a post |
+
+Captions are burned in. [`demo/video/NARRATION.md`](demo/video/NARRATION.md)
+has the same words timed to each shot, if you want to record a voice over the
+top instead.
+
+The terminal is not a re-enactment. `demo/record.py` runs the commands in
+`demo/video-session.txt` inside a real pty against your own vault and saves
+every byte with a timestamp; the video replays that transcript. The writes in
+it go to a throwaway credential that the last line deletes, so recording does
+not disturb anything you keep.
+
+```bash
+python3 demo/record.py demo/video-session.txt demo/video/session.json
+node demo/video/capture.mjs            # screenshots of the live dashboard
+node demo/video/make-video.mjs explainer
+node demo/video/make-video.mjs trailer
+```
+
+| File | What it does |
+|---|---|
+| [`demo/video/shots.mjs`](demo/video/shots.mjs) | The edit: each scene's source, length and caption. `from` is a second offset into the recording |
+| [`demo/video/capture.mjs`](demo/video/capture.mjs) | Starts `clawkey serve` and photographs the real dashboard, then does the same in `--demo` mode |
+| [`demo/video/make-video.mjs`](demo/video/make-video.mjs) | Composes every frame in Chrome and encodes with ffmpeg |
+
+Both scripts mask anything that identifies the account before it reaches a
+frame: the home directory, and any vault or agent UUID, shortened to the same
+eight characters the dashboard already shows. If you re-shoot anything, check
+that the masking still catches it before you publish.
+
 ## Recording a demo
 
 [`demo/VIDEO-SCRIPT.md`](demo/VIDEO-SCRIPT.md) is a shot-by-shot script for a
@@ -439,9 +477,13 @@ src/commands/            one file per group of commands
 src/commands/serve.mjs   the local dashboard's HTTP server and JSON API
 src/backend.mjs          what the dashboard calls: live vault, or demo fixtures
 web/                     the dashboard page (no framework, no build step)
+web/logo.svg             the mark, and the 32/180/512px icons beside it
+build-static.mjs         builds dist/: the hosted demo, with no live vault in it
 demo/VIDEO-SCRIPT.md     shot-by-shot script for a 2 minute screen recording
 demo/seed.sh             put the vault folder into a good state for a take
-demo/                    the GIF pipeline and the dashboard screenshot
+demo/record.py           record a real shell session into a timed transcript
+demo/video/              the two films, their edit, and how they were made
+demo/serve-dist.mjs      serve dist/ locally with the production headers applied
 ```
 
 ## Troubleshooting
