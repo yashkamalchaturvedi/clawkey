@@ -30,6 +30,9 @@ for (const file of LIB) {
 await cp(join(root, "web", "lib", "local-api.js"), join(out, "lib", "local-api.js"));
 await cp(join(root, "web", "styles.css"), join(out, "styles.css"));
 await cp(join(root, "web", "app.js"), join(out, "app.js"));
+for (const icon of ["logo.svg", "favicon-32.png", "apple-touch-icon.png", "icon-512.png"]) {
+  await cp(join(root, "web", icon), join(out, icon));
+}
 
 let html = await readFile(join(root, "web", "index.html"), "utf8");
 html = html.replace('<html lang="en">', '<html lang="en" data-mode="static">');
@@ -44,7 +47,7 @@ html = html.replace(
 const intro = `
 <section class="intro">
   <header class="site-head">
-    <span class="site-brand"><span class="mark" aria-hidden="true"></span>clawkey</span>
+    <span class="site-brand"><img class="site-mark" src="logo.svg" alt="" width="20" height="20">clawkey</span>
     ${repo ? `<a class="site-link" href="${repo}">Source on GitHub</a>` : ""}
   </header>
   <div class="intro-body">
@@ -74,6 +77,16 @@ const intro = `
 </section>
 `;
 html = html.replace('<div class="app">', `${intro}<div class="app">`);
+
+// A page that just stops at the end of a table looks unfinished.
+const footer = `
+<footer class="site-foot">
+  <span class="site-brand"><img class="site-mark" src="logo.svg" alt="" width="18" height="18">clawkey</span>
+  <span class="foot-line">A personal API key manager for the 1Claw vault.</span>
+  <span class="foot-links">${repo ? `<a href="${repo}">GitHub</a><a href="${repo}#readme">Docs</a><a href="${repo}/blob/main/LICENSE">MIT</a>` : ""}</span>
+</footer>
+`;
+html = html.replace("</body>", `${footer}</body>`);
 await writeFile(join(out, "index.html"), html);
 
 await writeFile(
@@ -91,8 +104,9 @@ await writeFile(
   padding: 13px var(--gutter);
   border-bottom: 1px solid var(--line);
 }
+.site-mark { width: 20px; height: 20px; display: block; border-radius: 5px; }
 .site-brand {
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 9px;
   font-weight: 600; font-size: 14px; letter-spacing: -.01em; color: var(--ink);
 }
 .site-link { font-size: 12.5px; color: var(--dim); text-decoration: none; }
@@ -129,6 +143,24 @@ await writeFile(
 }
 .intro-steps span { font-size: 12.5px; line-height: 1.5; color: var(--dim); }
 
+.site-foot {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 16px var(--gutter, 18px);
+  border-top: 1px solid var(--line);
+  font-size: 12.5px; color: var(--faint);
+}
+.site-foot .site-brand { font-size: 13px; color: var(--dim); }
+.site-foot .site-mark { width: 18px; height: 18px; }
+.foot-line { flex: 1 1 auto; min-width: 0; }
+.foot-links { display: flex; gap: 16px; }
+.foot-links a { color: var(--dim); text-decoration: none; }
+.foot-links a:hover { color: var(--ink); text-decoration: underline; }
+
+@media (max-width: 720px) {
+  .site-foot { gap: 8px 14px; padding: 14px 16px; }
+  .foot-line { flex: 0 0 100%; order: 3; }
+}
+
 .demo-caption {
   margin: 0; padding: 0 var(--gutter) 14px;
   font-size: 12px; line-height: 1.5; color: var(--faint);
@@ -142,6 +174,7 @@ html { height: 100%; }
 body { min-height: 100%; display: flex; flex-direction: column; }
 .intro { flex: none; }
 .intro + .app { min-height: 0; flex: 1 1 auto; }
+.site-foot { flex: none; }
 
 .intro + .app { border-top: 1px solid var(--line); }
 
