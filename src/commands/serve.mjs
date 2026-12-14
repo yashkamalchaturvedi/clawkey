@@ -1,4 +1,4 @@
-// clawkey serve — a local dashboard for the same vault folder the CLI manages.
+// clawkey serve: a local dashboard for the same vault folder the CLI manages.
 //
 // Binds to 127.0.0.1 only, and every /api call must carry a token printed at
 // startup, so another process on the machine cannot drive it by guessing the
@@ -81,7 +81,7 @@ export async function serve(_ctx, args) {
 
     if (url.pathname.startsWith("/api/")) {
       if ((req.headers["x-clawkey-token"] ?? url.searchParams.get("t")) !== token) {
-        json(res, 401, { error: "bad or missing token — open the URL clawkey printed" });
+        json(res, 401, { error: "bad or missing token. Open the URL clawkey printed" });
         return;
       }
       try {
@@ -98,7 +98,7 @@ export async function serve(_ctx, args) {
 
   server.listen(port, host, () => {
     const link = `http://${host}:${port}/?t=${token}`;
-    console.log(`\n  ${c.green(sym.lock)} clawkey dashboard${demo ? c.yellow("  [demo data — not your vault]") : ""}`);
+    console.log(`\n  ${c.green(sym.lock)} clawkey dashboard${demo ? c.yellow("  [demo data, not your vault]") : ""}`);
     console.log(`  ${c.dim("open")}  ${c.cyan(link)}`);
     console.log(`  ${c.dim(demo ? "nothing here touches 1Claw" : "serving your real vault folder")} ${c.dim("· ctrl-c to stop")}\n`);
     if (args.flags.open) spawn("open", [link], { stdio: "ignore", detached: true }).unref();
@@ -106,7 +106,7 @@ export async function serve(_ctx, args) {
 
   server.on("error", (err) => {
     if (err.code === "EADDRINUSE") {
-      console.error(`\n  ${c.red(sym.bad)} port ${port} is busy — try ${c.cyan(`clawkey serve --port ${port + 1}`)}\n`);
+      console.error(`\n  ${c.red(sym.bad)} port ${port} is busy. Try ${c.cyan(`clawkey serve --port ${port + 1}`)}\n`);
       process.exit(1);
     }
     throw err;

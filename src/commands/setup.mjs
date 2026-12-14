@@ -1,4 +1,4 @@
-// clawkey pair / init / doctor — getting this machine talking to 1Claw.
+// clawkey pair / init / doctor: getting this machine talking to 1Claw.
 import { generateKeyPairSync } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import { AgentsResource } from "@1claw/sdk";
@@ -17,7 +17,7 @@ import { c, confirm, die, heading, hint, promptLine, relTime, sym, table } from 
 const PERMISSIONS = ["read", "write", "delete"];
 
 /**
- * clawkey pair — the pairing ceremony.
+ * clawkey pair: the pairing ceremony.
  *
  * A fresh Ed25519 identity is generated here, the human approves its
  * fingerprint in the browser, and this process collects the API key itself by
@@ -51,7 +51,7 @@ export async function pair(_ctx, args) {
     config.base_url,
     {
       name,
-      description: "clawkey — personal API key manager",
+      description: "clawkey, personal API key manager",
       public_key,
       requested_access,
     },
@@ -64,7 +64,7 @@ export async function pair(_ctx, args) {
   ).catch((err) => die(err.message));
 
   if (status.status !== "approved" || !status.api_key) {
-    die(`pairing ${status.status}${status.status === "approved" ? " — the key was already collected" : ""}`);
+    die(`pairing ${status.status}${status.status === "approved" ? " (the key was already collected)" : ""}`);
   }
 
   saveCredentials({
@@ -87,17 +87,17 @@ export async function pair(_ctx, args) {
         (granted.vault_created ? c.dim("  · vault created") : ""),
     );
   } else {
-    console.log(`  ${c.yellow(sym.warn)} ${c.dim("no access was granted with the approval — grant it in the dashboard, then run clawkey doctor")}`);
+    console.log(`  ${c.yellow(sym.warn)} ${c.dim("no access was granted with the approval. Grant it in the dashboard, then run clawkey doctor")}`);
   }
   console.log(`\n  Next: ${c.cyan("clawkey add openai/prod --every 90")}\n`);
 }
 
-/** clawkey init — pick the vault and folder this machine will manage. */
+/** clawkey init: pick the vault and folder this machine will manage. */
 export async function init(_ctx, args) {
   const ctx = getContext();
   const data = unwrap(await ctx.client.vault.list(), "listing vaults");
   const vaults = data.vaults ?? [];
-  if (vaults.length === 0) die("this agent cannot open any vault yet — grant it access in the 1Claw dashboard.");
+  if (vaults.length === 0) die("this agent cannot open any vault yet. Grant it access in the 1Claw dashboard.");
 
   heading("Vaults this agent can open");
   console.log(
@@ -141,15 +141,15 @@ export async function init(_ctx, args) {
   console.log(`  ${c.dim("found")}   ${entries.length} credential${entries.length === 1 ? "" : "s"} already in that folder\n`);
 }
 
-/** clawkey doctor — is everything wired up, and what needs rotating? */
+/** clawkey doctor: is everything wired up, and what needs rotating? */
 export async function doctor(_ctx, args) {
   const ctx = getContext();
   const creds = ctx.creds;
 
   heading("Setup");
-  const homeMode = existsSync(HOME) ? (statSync(HOME).mode & 0o777).toString(8) : "—";
-  const credMode = existsSync(CREDS_FILE) ? (statSync(CREDS_FILE).mode & 0o777).toString(8) : "—";
-  line("home", `${HOME} ${c.dim(`(mode ${homeMode})`)}`, homeMode === "700" || homeMode === "—");
+  const homeMode = existsSync(HOME) ? (statSync(HOME).mode & 0o777).toString(8) : "missing";
+  const credMode = existsSync(CREDS_FILE) ? (statSync(CREDS_FILE).mode & 0o777).toString(8) : "missing";
+  line("home", `${HOME} ${c.dim(`(mode ${homeMode})`)}`, homeMode === "700" || homeMode === "missing");
   line("credentials", `${creds.source} ${c.dim(`(mode ${credMode})`)}`, credMode === "600" || creds.source === "environment");
   line("api", ctx.config.base_url, true);
 
@@ -199,7 +199,7 @@ export async function doctor(_ctx, args) {
       line("write", `wrote and deleted ${c.dim(canary)}`, true);
     }
   } else {
-    line("write", c.dim("not checked — run clawkey doctor --write"), null);
+    line("write", c.dim("not checked, run clawkey doctor --write"), null);
   }
 
   heading("Rotation");
@@ -221,7 +221,7 @@ export async function doctor(_ctx, args) {
         const { dueInDays } = rotationStatus(e);
         const detail =
           state === "none"
-            ? c.dim(`last rotated ${relTime(e.rotated_at)} — set one with --every <days>`)
+            ? c.dim(`last rotated ${relTime(e.rotated_at)}, set one with --every <days>`)
             : c.dim(
                 state === "overdue"
                   ? `${Math.abs(dueInDays)}d past due (last rotated ${relTime(e.rotated_at)})`
@@ -235,7 +235,7 @@ export async function doctor(_ctx, args) {
   const problems = buckets.overdue.length;
   console.log(
     problems
-      ? `\n  ${c.red(sym.warn)} ${problems} credential${problems === 1 ? "" : "s"} overdue — ${c.cyan("clawkey list --due")}\n`
+      ? `\n  ${c.red(sym.warn)} ${problems} credential${problems === 1 ? "" : "s"} overdue, run ${c.cyan("clawkey list --due")}\n`
       : `\n  ${c.green(sym.ok)} nothing overdue.\n`,
   );
   if (problems) process.exitCode = 1;

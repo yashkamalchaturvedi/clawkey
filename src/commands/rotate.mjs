@@ -1,4 +1,4 @@
-// clawkey rotate — write a new version of a credential.
+// clawkey rotate: write a new version of a credential.
 //
 // Three ways to get the new value:
 //   --generate         the vault generates it server-side; it never transits
@@ -25,7 +25,7 @@ export async function rotate(ctx, args) {
 
   const current = await findEntry(ctx, vault.id, path);
   if (!current) {
-    die(`${label} is not in ${ctx.config.prefix} — add it with ${c.cyan(`clawkey add ${label}`)}`);
+    die(`${label} is not in ${ctx.config.prefix}. Add it with ${c.cyan(`clawkey add ${label}`)}`);
   }
 
   // Carry the old metadata forward, then apply any metadata flags.
@@ -37,7 +37,7 @@ export async function rotate(ctx, args) {
   if (args.flags.url !== undefined) metadata.url = String(args.flags.url);
 
   console.log(
-    `\n  Rotating ${c.bold(label)} ${c.dim(`— live version is v${current.version}, last rotated ${relTime(current.rotated_at)}`)}`,
+    `\n  Rotating ${c.bold(label)} ${c.dim(`(live version is v${current.version}, last rotated ${relTime(current.rotated_at)})`)}`,
   );
 
   let meta;
@@ -88,7 +88,7 @@ export async function rotate(ctx, args) {
     console.log(`  ${c.dim("rotate")}     every ${days} day${days === 1 ? "" : "s"}`);
   }
   console.log(
-    `  ${c.dim("rollback")}   ${c.dim(`v${current.version} still readable — clawkey get ${label} --version ${current.version}`)}`,
+    `  ${c.dim("rollback")}   ${c.dim(`v${current.version} still readable with clawkey get ${label} --version ${current.version}`)}`,
   );
 
   const shouldDisable =

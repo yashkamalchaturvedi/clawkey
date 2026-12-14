@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// clawkey — a personal API key manager backed by the 1Claw vault.
+// clawkey: a personal API key manager backed by the 1Claw vault.
 //
 // Credentials live in one vault folder, this CLI is the only thing that touches
 // them, and no secret value is ever written to disk or printed unless you ask.
@@ -51,13 +51,13 @@ function usage() {
   })();
 
   console.log(`
-  ${c.bold("clawkey")} ${c.dim("v" + version)} — personal API key manager on the 1Claw vault
+  ${c.bold("clawkey")} ${c.dim("v" + version)} · personal API key manager on the 1Claw vault
 
   ${c.dim("Credentials live in")} ${c.bold(prefix + "**")} ${c.dim("inside your vault.")}
 
   ${c.bold("DASHBOARD")}
     clawkey serve [--port 7420] [--open] ${c.dim("the same folder, in a browser")}
-    clawkey serve --demo                 ${c.dim("fixture data, no vault — for showing people")}
+    clawkey serve --demo                 ${c.dim("fixture data, no vault, for showing people")}
 
   ${c.bold("SETUP")}
     clawkey pair [name]                  ${c.dim("pair this machine (you approve the fingerprint)")}
@@ -107,7 +107,7 @@ async function main() {
   const command = COMMANDS[name];
   if (!command) {
     const guess = Object.keys(COMMANDS).find((k) => k.startsWith(name[0]));
-    die(`unknown command "${name}"${guess ? ` — did you mean ${c.cyan("clawkey " + guess)}?` : ""}\n      ${c.dim("clawkey help lists them all")}`);
+    die(`unknown command "${name}"${guess ? `. Did you mean ${c.cyan("clawkey " + guess)}?` : ""}\n      ${c.dim("clawkey help lists them all")}`);
   }
 
   let args;

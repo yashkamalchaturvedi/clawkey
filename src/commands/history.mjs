@@ -1,4 +1,4 @@
-// clawkey history / clawkey disable — the version trail behind one credential.
+// clawkey history / clawkey disable: the version trail behind one credential.
 // Every rotation leaves a version; disabling one keeps it in the audit record
 // but makes it unreadable.
 import { resolveVault, unwrap } from "../client.mjs";
@@ -33,7 +33,7 @@ export async function history(ctx, args) {
     when: c.dim(new Date(v.created_at).toISOString().replace("T", " ").slice(0, 19) + "Z"),
   }));
 
-  heading(`${toName(path, ctx.config.prefix)} — ${versions.length} version${versions.length === 1 ? "" : "s"}`);
+  heading(`${toName(path, ctx.config.prefix)}: ${versions.length} version${versions.length === 1 ? "" : "s"}`);
   console.log(
     table(rows, [
       { key: "version", label: "ver" },
@@ -59,7 +59,7 @@ export async function disable(ctx, args) {
   const versions = [...(data.versions ?? [])].sort((a, b) => b.version - a.version);
   if (versions.length === 0) die(`${label} has no versions`);
   if (versions[0].version === version) {
-    die(`v${version} is the live version of ${label} — rotate first, then disable the old one`);
+    die(`v${version} is the live version of ${label}, rotate first then disable the old one`);
   }
   if (!versions.some((v) => v.version === version)) die(`${label} has no v${version}`);
 

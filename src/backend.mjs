@@ -1,7 +1,7 @@
 // What the web UI talks to. Two implementations behind one interface:
 //
-//   liveBackend  — the real 1Claw vault, the same calls the CLI makes
-//   demoBackend  — in-memory fixture data, for showing the UI without a vault
+//   liveBackend  : the real 1Claw vault, the same calls the CLI makes
+//   demoBackend  : in-memory fixture data, for showing the UI without a vault
 //
 // Every method returns plain data; values are only ever returned by reveal().
 
@@ -86,7 +86,7 @@ export function liveBackend(ctx) {
       const path = toPath(input.name, config.prefix);
       const entries = await listEntries(ctx, v.id);
       if (entries.some((e) => e.path === path)) {
-        throw new ClawkeyError(`${toName(path, config.prefix)} already exists — rotate it instead`, 409);
+        throw new ClawkeyError(`${toName(path, config.prefix)} already exists, rotate it instead`, 409);
       }
       const { value, origin } = valueFrom(input);
       const metadata = metadataFrom(input, { service: serviceOf(toName(path, config.prefix)) });
@@ -96,7 +96,7 @@ export function liveBackend(ctx) {
       );
       return {
         trace: [
-          `secrets.list(${short(v.id)}, "${config.prefix}")  — check it does not exist`,
+          `secrets.list(${short(v.id)}, "${config.prefix}")  (checking it does not exist)`,
           `secrets.set(${short(v.id)}, "${path}") → v${meta.version}`,
         ],
         name: toName(meta.path, config.prefix),
@@ -152,7 +152,7 @@ export function liveBackend(ctx) {
         trace: [
           `secrets.list(${short(v.id)}, "${config.prefix}") → live is v${current.version}`,
           serverSide
-            ? `secrets.rotateGenerate(${short(v.id)}, "${path}") → v${meta.version}  — value made in the vault`
+            ? `secrets.rotateGenerate(${short(v.id)}, "${path}") → v${meta.version}  (value made in the vault)`
             : `secrets.rotate(${short(v.id)}, "${path}") → v${meta.version}`,
           ...(input.disableOld ? [`secrets.disableVersion(${short(v.id)}, "${path}", ${current.version})`] : []),
         ],
@@ -203,7 +203,7 @@ export function liveBackend(ctx) {
       const path = toPath(name, config.prefix);
       const versions = await this.history(name);
       if (versions[0]?.version === Number(version)) {
-        throw new ClawkeyError(`v${version} is the live version — rotate first`, 409);
+        throw new ClawkeyError(`v${version} is the live version, rotate first`, 409);
       }
       unwrap(await client.secrets.disableVersion(v.id, path, Number(version)), `disabling v${version}`);
       return {

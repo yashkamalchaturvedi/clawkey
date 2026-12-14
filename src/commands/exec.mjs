@@ -1,4 +1,4 @@
-// clawkey exec — run a program with credentials in its environment and nowhere else.
+// clawkey exec: run a program with credentials in its environment and nowhere else.
 //
 //   clawkey exec -s openai/prod -- node app.mjs            → OPENAI_PROD
 //   clawkey exec -s openai/prod:OPENAI_API_KEY -- ./deploy  → OPENAI_API_KEY

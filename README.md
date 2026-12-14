@@ -11,18 +11,18 @@ and none is printed unless you ask for it.
 ## Two front ends
 
 Everything below is available two ways: the CLI, and a local dashboard for when
-you want to see the whole folder at once — or show someone what this does.
+you want to see the whole folder at once, or show someone what this does.
 
 ```bash
 clawkey serve --demo     # fixture data, no vault, nothing to set up
 clawkey serve --open     # your real vault folder
 ```
 
-The demo mode is also published as a static site — see **[Hosting](#hosting)**.
+The demo mode is also published as a static site. See **[Hosting](#hosting)**.
 
 ![clawkey dashboard](demo/dashboard.png)
 
-The layout is the one every key console settles on — vault and folder on the
+The layout is the one every key console settles on: vault and folder on the
 left with a count per rotation state, one row per credential, and a detail pane
 for whichever you select. A row shows the masked value with reveal and copy
 beside it, the live version with a count of older ones kept, and a rotation pill
@@ -35,7 +35,7 @@ The **Activity** strip along the bottom is the point of the page: every button
 prints the actual 1Claw SDK call it made, so you can watch `secrets.rotateGenerate`
 and `secrets.disableVersion` go past as you click. In `--demo` mode those lines
 are marked `[simulated]`, the badge in the corner reads **demo data**, and the
-page never opens a socket to 1Claw — every credential on it is fixture data
+page never opens a socket to 1Claw. Every credential on it is fixture data
 generated locally, so you can present it anywhere without exposing a real key.
 
 The server binds to `127.0.0.1` only and mints a random token at startup, which
@@ -52,8 +52,8 @@ security property, not a limitation. Putting it on a public host would mean
 putting an agent key with `read, write, delete` on your vault behind a public
 URL, which is the thing this tool exists to avoid.
 
-Demo mode has no such problem — it is a fixture in memory with no network and no
-credentials — so it builds to plain static files:
+Demo mode has no such problem. It is a fixture in memory with no network and no
+credentials, so it builds to plain static files:
 
 ```bash
 node build-static.mjs     # → dist/
@@ -69,7 +69,7 @@ backend in the browser.
 
 The hosted page also carries a short explainer above the dashboard, because
 anyone opening the link arrives at a screen full of credentials with no idea
-what they are looking at. The local dashboard does not — you already know.
+what they are looking at. The local dashboard does not, since you already know.
 
 `netlify.toml` builds it on push. The published headers set
 `connect-src 'none'`, so the page provably cannot call anything.
@@ -77,15 +77,15 @@ what they are looking at. The local dashboard does not — you already know.
 To connect it the first time: on Netlify, **Add new site → Import an existing
 project → GitHub → clawkey**. The build command and publish directory come from
 `netlify.toml`, so there is nothing to fill in, and no environment variables to
-set — the demo has no secrets to give it. Every push to `main` redeploys.
+set, since the demo has no secrets to give it. Every push to `main` redeploys.
 
 ## Why a vault instead of `.env`
 
 | `.env` on disk | clawkey + 1Claw |
 |---|---|
 | Plaintext in your home directory, backed up to who knows where | Encrypted in the vault, fetched into memory at run time |
-| No history — the old key is simply gone | Every rotation keeps a version you can roll back to |
-| "When did I last rotate this?" — nobody knows | `rotate_every_days` per credential, and `clawkey doctor` tells you what's overdue |
+| No history, the old key is simply gone | Every rotation keeps a version you can roll back to |
+| "When did I last rotate this?" Nobody knows | `rotate_every_days` per credential, and `clawkey doctor` tells you what's overdue |
 | Anything that can read your disk can read the key | A 1Claw policy decides which paths this machine may read or write |
 | Rotating means editing files on every machine | Rotate once; every machine picks up the new version on its next read |
 
@@ -129,7 +129,7 @@ fingerprint:
 ```
 
 Open the page, confirm the fingerprint matches what your terminal shows, and
-approve. The CLI then collects its own API key by polling — the key is never
+approve. The CLI then collects its own API key by polling. The key is never
 emailed, never pasted, never printed. It lands in `~/.clawkey/agent.json` at mode
 `600`, and 1Claw creates the `apikeys/**` policy for you.
 
@@ -191,7 +191,7 @@ apikeys/
 └── vercel/deploy
 ```
 
-Names may contain letters, digits, `-`, `_` and `/` — the vault rejects anything
+Names may contain letters, digits, `-`, `_` and `/`. The vault rejects anything
 else, and so does `clawkey`, with a clearer message. Each credential carries
 metadata: `service`, `rotate_every_days`, and optional `note`, `owner` and `url`.
 
@@ -199,13 +199,13 @@ metadata: `service`, `rotate_every_days`, and optional `note`, `owner` and `url`
 
 | Command | What it does |
 |---|---|
-| `clawkey serve [--demo] [--port N] [--open]` | Local dashboard — the same folder in a browser |
+| `clawkey serve [--demo] [--port N] [--open]` | Local dashboard, the same folder in a browser |
 | `clawkey pair [name]` | Pair this machine; you approve the fingerprint in a browser |
 | `clawkey init` | Pick the vault and the folder to manage |
 | `clawkey doctor [--write]` | Check access and report rotation debt |
 | `clawkey list [filter] [--due] [--json]` | One row per credential: version, age, rotation status. `v4 +3` means version 4 is live and three older versions are retained |
 | `clawkey add <name>` | Store a new credential |
-| `clawkey get <name>` | Read one — masked on a terminal, raw when piped |
+| `clawkey get <name>` | Read one, masked on a terminal, raw when piped |
 | `clawkey rotate <name>` | Write a new version |
 | `clawkey history <name>` | The version trail |
 | `clawkey disable <name> --version N` | Retire an old version (kept for audit, no longer readable) |
@@ -228,7 +228,7 @@ clawkey add internal/webhook --generate --length 48 --charset base64
 ```
 
 `--every <days>` sets the rotation period that `list` and `doctor` report
-against. Without it the credential shows `—` and is never flagged.
+against. Without it the credential shows `no policy` and is never flagged.
 
 ### Reading
 
@@ -243,7 +243,7 @@ export OPENAI_API_KEY="$(clawkey get openai/prod)"
 
 When stdout is a pipe, `get` writes the raw value with no trailing newline, so
 command substitution works. When it's a terminal, you get a masked preview
-instead — a revealed key would otherwise sit in your scrollback forever.
+instead, since a revealed key would otherwise sit in your scrollback forever.
 
 ### Rotating
 
@@ -252,13 +252,13 @@ clawkey rotate github/ci --generate --disable-old
 ```
 
 ```
-  Rotating github/ci — live version is v3, last rotated 2m ago
+  Rotating github/ci (live version is v3, last rotated 2m ago)
 
   ✓ github/ci  v3 → v4
   new value  ••••••••  (never seen by this process)
   origin     generated inside the vault (never left it)
   rotate     every 30 days
-  rollback   v3 still readable — clawkey get github/ci --version 3
+  rollback   v3 still readable with clawkey get github/ci --version 3
   ✓ v3 disabled (kept for audit, no longer readable)
 ```
 
@@ -290,12 +290,12 @@ clawkey exec -s openai/prod:OPENAI_API_KEY -s stripe/test -- node app.mjs
 
 Without `:VAR` the variable name is derived from the credential name
 (`openai/prod` → `OPENAI_PROD`). The values exist only in the child process's
-environment — no `.env` file is written and nothing is printed. Add `--quiet` to
+environment. No `.env` file is written and nothing is printed. Add `--quiet` to
 drop the banner.
 
 ## How 1Claw is used
 
-1Claw is not a detail in this project — it is the whole storage layer. `clawkey`
+1Claw is not a detail in this project. It is the whole storage layer. `clawkey`
 has no database, no cache and no key file of its own. Every read goes to the
 vault, every write goes to the vault, and nothing is kept between commands.
 
@@ -319,7 +319,7 @@ The API key is never emailed, pasted or printed. The private key stays in
 
 1Claw creates that policy on approval, and it is the entire boundary. This is
 not theoretical: credentials elsewhere in the same vault are invisible to this
-agent — `clawkey list` cannot see them and `clawkey rm` cannot touch them.
+agent. `clawkey list` cannot see them and `clawkey rm` cannot touch them.
 
 ### What each command calls
 
@@ -364,7 +364,7 @@ travels with the secret: pair a second machine and it sees the same schedule
 immediately, with nothing to sync.
 
 Versioning belongs to 1Claw too. Rotating adds a version and the previous one
-stays readable until `disableVersion` retires it — that gap is the rollback
+stays readable until `disableVersion` retires it, and that gap is the rollback
 window, and it is why `rotate` does not disable the old version unless you ask.
 
 ### One quirk worth knowing
@@ -379,7 +379,7 @@ version as live, the newest `created_at` as "last rotated" and the oldest as
 
 [`src/demo.mjs`](src/demo.mjs) mimics every one of these calls against a fixture
 and tags each one `[simulated]`. Same UI, same Activity log, no vault and no
-network — which is what makes the hosted page safe to publish.
+network, which is what makes the hosted page safe to publish.
 
 ## What is stored where
 
@@ -388,7 +388,7 @@ network — which is what makes the hosted page safe to publish.
 | Agent id + API key | `~/.clawkey/agent.json` | `600` |
 | Pairing identity | `~/.clawkey/identity.pem` | `600` |
 | Vault id, vault name, folder prefix | `~/.clawkey/config.json` | `600` |
-| Every credential value | the 1Claw vault, encrypted | — |
+| Every credential value | the 1Claw vault, encrypted | n/a |
 
 Nothing else. No cache, no `.env`, no history file. Override the directory with
 `CLAWKEY_HOME`, the vault with `CLAWKEY_VAULT_ID`, the folder with
@@ -407,7 +407,7 @@ say over each one, and a 90-second cut. It ends with a table of what to do if a
 command misbehaves mid-take.
 
 ```bash
-sh demo/seed.sh seed     # five demo credentials, all generated — no real keys
+sh demo/seed.sh seed     # five demo credentials, all generated, no real keys
 sh demo/seed.sh clean    # remove them again
 ```
 
@@ -446,21 +446,21 @@ demo/                    the GIF pipeline and the dashboard screenshot
 
 ## Troubleshooting
 
-**`no 1Claw agent credentials found`** — run `clawkey pair`, or export
+**`no 1Claw agent credentials found`** Run `clawkey pair`, or export
 `ONECLAW_AGENT_ID` and `ONECLAW_AGENT_API_KEY`.
 
-**`… failed: … policy …`** — the agent's grant does not cover that path or
+**`… failed: … policy …`** The agent's grant does not cover that path or
 permission. `clawkey doctor` prints the policies that name this agent; widen the
 grant in the 1Claw dashboard, or re-pair with `clawkey pair --prefix <folder>`.
 
-**`this agent cannot open any vault yet`** — the pairing was approved without a
+**`this agent cannot open any vault yet`** The pairing was approved without a
 grant. Add a policy for the agent in the dashboard, then `clawkey init`.
 
-**A rotation went wrong** — the previous version is still there:
+**A rotation went wrong.** The previous version is still there:
 `clawkey history <name>`, then `clawkey get <name> --version <N>`. Disabled
 versions cannot be read; that is deliberate.
 
-**The dashboard says "bad or missing token"** — open the full URL that
+**The dashboard says "bad or missing token"** Open the full URL that
 `clawkey serve` printed, including `?t=…`. The page drops the token from the
 address bar once it has loaded, so reloading by hand loses it; use the terminal's
 link again, or restart the server for a fresh one.

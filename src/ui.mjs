@@ -74,9 +74,9 @@ const UNITS = [
   [60, "m"],
 ];
 
-/** "3d ago" / "in 12d" — compact age for tables. */
+/** "3d ago" / "in 12d": compact age for tables. */
 export function relTime(iso) {
-  if (!iso) return c.dim("—");
+  if (!iso) return c.dim("never");
   const secs = (Date.now() - new Date(iso).getTime()) / 1000;
   const abs = Math.abs(secs);
   if (abs < 60) return secs >= 0 ? "just now" : "in <1m";
@@ -133,7 +133,7 @@ export function promptHidden(label) {
   return new Promise((resolve, reject) => {
     const { stdin, stdout } = process;
     if (!stdin.isTTY) {
-      reject(new Error("not a terminal — pipe the value in with --stdin instead"));
+      reject(new Error("not a terminal. Pipe the value in with --stdin instead"));
       return;
     }
     stdout.write(`  ${label}: `);

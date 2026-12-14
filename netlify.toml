@@ -1,4 +1,4 @@
-# Hosts the demo dashboard only — static files, no vault, no credentials.
+# Hosts the demo dashboard only: static files, no vault, no credentials.
 # The real dashboard is local-only by design; see README.
 
 [build]

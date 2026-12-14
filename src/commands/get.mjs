@@ -1,4 +1,4 @@
-// clawkey get — fetch one credential.
+// clawkey get: fetch one credential.
 //
 // On a terminal it prints a masked preview, because a revealed key would sit in
 // the scrollback. Piped, it writes the raw value with no trailing newline, so

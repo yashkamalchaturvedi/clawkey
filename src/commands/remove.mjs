@@ -1,4 +1,4 @@
-// clawkey rm — delete a credential and all its versions. Irreversible.
+// clawkey rm: delete a credential and all its versions. Irreversible.
 import { findEntry, resolveVault, unwrap } from "../client.mjs";
 import { toPath, toName } from "../paths.mjs";
 import { c, confirm, die, promptLine, sym } from "../ui.mjs";
@@ -21,7 +21,7 @@ export async function remove(ctx, args) {
   if (!args.flags.yes) {
     if (!process.stdin.isTTY) die("refusing to delete without --yes when not on a terminal");
     const typed = await promptLine(`Type the name to confirm ${c.dim(`(${label})`)}`);
-    if (typed !== label) die("name did not match — nothing deleted", 0);
+    if (typed !== label) die("name did not match, nothing deleted", 0);
     if (!(await confirm("Delete it?"))) die("cancelled", 0);
   }
 

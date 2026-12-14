@@ -100,7 +100,7 @@ const shell = `<!doctype html><meta charset=utf-8><style>
     <div class=dot style=background:#ff5f57></div>
     <div class=dot style=background:#febc2e></div>
     <div class=dot style=background:#28c840></div>
-    <div class=t>clawkey — api keys in the 1Claw vault</div>
+    <div class=t>clawkey: api keys in the 1Claw vault</div>
   </div>
   <div class=scr id=scr></div>
 </div>`;
@@ -109,7 +109,7 @@ rmSync(FRAME_DIR, { recursive: true, force: true });
 mkdirSync(FRAME_DIR, { recursive: true });
 
 if (!existsSync(CHROME)) {
-  console.error(`Chrome not found at ${CHROME} — set CHROME_PATH.`);
+  console.error(`Chrome not found at ${CHROME}. Set CHROME_PATH.`);
   process.exit(1);
 }
 

@@ -84,7 +84,7 @@ export class Terminal {
   escape(text, start) {
     const next = text[start + 1];
     if (next !== "[") {
-      // Other introducers (OSC, charset…) — skip to a plausible end.
+      // Other introducers (OSC, charset…): skip to a plausible end.
       if (next === "]") {
         const end = text.indexOf("\x07", start);
         return end === -1 ? text.length : end;

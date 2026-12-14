@@ -15,7 +15,7 @@ Script directives, one per line:
                      (for answering a program's own prompt)
     ~hide / ~show    stop / restart recording
     anything else is typed, then Enter, and the recorder waits for the shell
-    prompt to come back — so a command is never typed into a running program.
+    prompt to come back, so a command is never typed into a running program.
 """
 import errno
 import json

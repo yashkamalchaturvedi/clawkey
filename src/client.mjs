@@ -61,7 +61,7 @@ export async function resolveVault({ client, config }, { quiet = true } = {}) {
   const vaults = data.vaults ?? [];
   if (vaults.length === 0) {
     throw new ClawkeyError(
-      "this agent cannot open any vault yet — grant it access in the 1Claw dashboard.",
+      "this agent cannot open any vault yet. Grant it access in the 1Claw dashboard.",
       403,
     );
   }
@@ -124,7 +124,7 @@ export async function findEntry(ctx, vaultId, path) {
 
 export function rotationLabel(entry) {
   const { state, every, dueInDays } = rotationStatus(entry);
-  if (state === "none") return c.dim("—");
+  if (state === "none") return c.dim("no policy");
   if (state === "overdue") return c.red(`${sym.bad} ${Math.abs(dueInDays)}d overdue`);
   if (state === "soon") return c.yellow(`${sym.warn} due in ${dueInDays}d`);
   return c.green(`${sym.ok} ${dueInDays}d left`) + c.dim(` /${every}d`);

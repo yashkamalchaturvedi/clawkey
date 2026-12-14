@@ -1,4 +1,4 @@
-# clawkey — convenience targets.
+# clawkey: convenience targets.
 .PHONY: help link ui ui-demo demo gif shot clean
 
 help:

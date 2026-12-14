@@ -1,4 +1,4 @@
-// clawkey add — store a new credential under the vault folder.
+// clawkey add: store a new credential under the vault folder.
 // The value comes from a no-echo prompt, from stdin, or is generated locally;
 // it is never written to a file, an env var, or the scrollback.
 import { findEntry, resolveVault, unwrap } from "../client.mjs";
