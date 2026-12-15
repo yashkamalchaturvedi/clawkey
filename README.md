@@ -89,9 +89,28 @@ ONECLAW_AGENT_API_KEY=… CLAWKEY_VAULT_ID=… \
   node demo/serve-dist.mjs 7433 --dir dist-live --api
 ```
 
-If you want a smaller blast radius, pair a second agent with `read` only and
-give the deployment that key instead. It costs you the rotate and delete buttons
-and nothing else.
+### A smaller blast radius
+
+```bash
+clawkey pair --read-only
+```
+
+Asks 1Claw for a second agent, `clawkey-readonly`, granted `read` on the same
+folder and nothing else. Approve it the same way. It does **not** become this
+machine's identity: it is written to `~/.clawkey/agent-readonly.json` and your
+own credentials and config are left untouched, because this key is meant for
+somewhere else.
+
+```bash
+cat ~/.clawkey/agent-readonly.json     # the two values to paste into Netlify
+```
+
+Give the deployment that key and the worst anyone past the password can do is
+read. The dashboard notices: `state` reports what the key is actually granted,
+the badge reads **Read only** instead of Live, and New credential, Rotate,
+Disable and Delete are not drawn at all, rather than drawn and then refused. If
+the grants cannot be read the dashboard assumes full access, since hiding
+controls on a guess is worse than letting the vault say no.
 
 ## Why a vault instead of `.env`
 
@@ -210,7 +229,7 @@ metadata: `service`, `rotate_every_days`, and optional `note`, `owner` and `url`
 | Command | What it does |
 |---|---|
 | `clawkey serve [--demo] [--port N] [--open]` | Local dashboard, the same folder in a browser |
-| `clawkey pair [name]` | Pair this machine; you approve the fingerprint in a browser |
+| `clawkey pair [name] [--read-only]` | Pair this machine; you approve the fingerprint in a browser. `--read-only` asks for a key that can look but not change anything |
 | `clawkey init` | Pick the vault and the folder to manage |
 | `clawkey doctor [--write]` | Check access and report rotation debt |
 | `clawkey list [filter] [--due] [--json]` | One row per credential: version, age, rotation status. `v4 +3` means version 4 is live and three older versions are retained |

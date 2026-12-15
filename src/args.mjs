@@ -26,6 +26,7 @@ const BOOLEAN = new Set([
   "demo",
   "open",
   "disable-old",
+  "read-only",
   "no-color",
   "quiet",
 ]);

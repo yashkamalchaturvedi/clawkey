@@ -74,12 +74,15 @@ export function loadCredentials() {
   return { agent_id: file.agent_id, api_key: file.api_key, source: CREDS_FILE };
 }
 
-export function saveCredentials({ agent_id, api_key, identity_pem }) {
-  writePrivateJson(CREDS_FILE, { agent_id, api_key });
+export function saveCredentials(
+  { agent_id, api_key, identity_pem },
+  { credsFile = CREDS_FILE, identityFile = IDENTITY_FILE } = {},
+) {
+  writePrivateJson(credsFile, { agent_id, api_key });
   if (identity_pem) {
     ensureHome();
-    writeFileSync(IDENTITY_FILE, identity_pem, { mode: 0o600 });
-    chmodSync(IDENTITY_FILE, 0o600);
+    writeFileSync(identityFile, identity_pem, { mode: 0o600 });
+    chmodSync(identityFile, 0o600);
   }
 }
 

@@ -2,10 +2,12 @@
 import { generateKeyPairSync } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import { AgentsResource } from "@1claw/sdk";
+import { join } from "node:path";
 import {
   CONFIG_FILE,
   CREDS_FILE,
   HOME,
+  IDENTITY_FILE,
   loadConfig,
   loadCredentials,
   saveConfig,
@@ -15,6 +17,7 @@ import { getContext, listEntries, resolveVault, rotationStatus, unwrap } from ".
 import { c, confirm, die, heading, hint, promptLine, relTime, sym, table } from "../ui.mjs";
 
 const PERMISSIONS = ["read", "write", "delete"];
+const READ_ONLY_PERMISSIONS = ["read"];
 
 /**
  * clawkey pair: the pairing ceremony.
@@ -26,11 +29,19 @@ const PERMISSIONS = ["read", "write", "delete"];
  */
 export async function pair(_ctx, args) {
   const config = loadConfig();
-  const name = args._[0] ?? args.flags.name ?? "clawkey";
+  // A read-only pairing is for somewhere else: a hosted deployment, a CI job, a
+  // second machine that should only ever look. It must not become this
+  // machine's identity, so it writes beside the real credentials rather than
+  // over them, and leaves the shared config alone.
+  const readOnly = Boolean(args.flags["read-only"]);
+  const permissions = readOnly ? READ_ONLY_PERMISSIONS : PERMISSIONS;
+  const name = args._[0] ?? args.flags.name ?? (readOnly ? "clawkey-readonly" : "clawkey");
   const vaultName = args.flags.vault ?? config.vault_name;
   const prefix = (args.flags.prefix ?? config.prefix).replace(/\/*$/, "/");
+  const credsFile = readOnly ? join(HOME, "agent-readonly.json") : CREDS_FILE;
+  const identityFile = readOnly ? join(HOME, "identity-readonly.pem") : IDENTITY_FILE;
 
-  if (loadCredentials() && !args.flags.yes) {
+  if (!readOnly && loadCredentials() && !args.flags.yes) {
     const existing = loadCredentials();
     console.log(
       `\n  ${c.yellow(sym.warn)} This machine is already paired (agent ${c.dim(existing.agent_id)}, from ${existing.source}).`,
@@ -42,16 +53,21 @@ export async function pair(_ctx, args) {
   const spki = publicKey.export({ type: "spki", format: "der" });
   const public_key = spki.subarray(spki.length - 32).toString("base64");
 
-  const requested_access = { vault: vaultName, path: `${prefix}**`, permissions: PERMISSIONS };
+  const requested_access = { vault: vaultName, path: `${prefix}**`, permissions };
 
   heading(`Pairing "${name}" with 1Claw`);
-  console.log(`  ${c.dim("asking for")}  ${c.bold(`${prefix}**`)} in vault ${c.bold(vaultName)} ${c.dim(`(${PERMISSIONS.join(", ")})`)}`);
+  console.log(`  ${c.dim("asking for")}  ${c.bold(`${prefix}**`)} in vault ${c.bold(vaultName)} ${c.dim(`(${permissions.join(", ")})`)}`);
+  if (readOnly) {
+    console.log(`  ${c.dim("note")}        this one cannot write or delete, and will not replace your own credentials`);
+  }
 
   const status = await AgentsResource.pair(
     config.base_url,
     {
       name,
-      description: "clawkey, personal API key manager",
+      description: readOnly
+        ? "clawkey, read-only viewer"
+        : "clawkey, personal API key manager",
       public_key,
       requested_access,
     },
@@ -67,20 +83,27 @@ export async function pair(_ctx, args) {
     die(`pairing ${status.status}${status.status === "approved" ? " (the key was already collected)" : ""}`);
   }
 
-  saveCredentials({
-    agent_id: status.agent_id,
-    api_key: status.api_key,
-    identity_pem: privateKey.export({ type: "pkcs8", format: "pem" }),
-  });
+  saveCredentials(
+    {
+      agent_id: status.agent_id,
+      api_key: status.api_key,
+      identity_pem: privateKey.export({ type: "pkcs8", format: "pem" }),
+    },
+    { credsFile, identityFile },
+  );
 
   const granted = status.granted_access ?? {};
-  const patch = { vault_name: granted.vault ?? vaultName, prefix };
-  if (granted.vault_id) patch.vault_id = granted.vault_id;
-  saveConfig(patch);
+  // Only a full pairing owns this machine's config. A read-only one is for
+  // elsewhere, so it must not repoint the vault or folder the CLI uses.
+  if (!readOnly) {
+    const patch = { vault_name: granted.vault ?? vaultName, prefix };
+    if (granted.vault_id) patch.vault_id = granted.vault_id;
+    saveConfig(patch);
+  }
 
   const masked = status.api_key.slice(0, 4) + "…" + "•".repeat(8);
   console.log(`\n  ${c.green(sym.ok)} Approved. Agent ${c.bold(status.agent_id)}`);
-  console.log(`  ${c.dim("api key")}   ${masked} ${c.dim(`→ ${CREDS_FILE} (mode 600)`)}`);
+  console.log(`  ${c.dim("api key")}   ${masked} ${c.dim(`→ ${credsFile} (mode 600)`)}`);
   if (granted.path) {
     console.log(
       `  ${c.dim("granted")}   ${granted.path} in vault ${granted.vault ?? vaultName} ${c.dim(`(${(granted.permissions ?? []).join(", ")})`)}` +
@@ -89,7 +112,13 @@ export async function pair(_ctx, args) {
   } else {
     console.log(`  ${c.yellow(sym.warn)} ${c.dim("no access was granted with the approval. Grant it in the dashboard, then run clawkey doctor")}`);
   }
-  console.log(`\n  Next: ${c.cyan("clawkey add openai/prod --every 90")}\n`);
+  if (readOnly) {
+    console.log(`\n  This key is for somewhere else, so it was not made this machine's identity.`);
+    console.log(`  Read the two values out of it when you need them:\n`);
+    console.log(`      ${c.cyan(`cat ${credsFile}`)}\n`);
+  } else {
+    console.log(`\n  Next: ${c.cyan("clawkey add openai/prod --every 90")}\n`);
+  }
 }
 
 /** clawkey init: pick the vault and folder this machine will manage. */

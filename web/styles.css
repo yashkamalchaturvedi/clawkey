@@ -512,3 +512,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
 }
 .gate-card button:disabled { opacity: .55; cursor: default; }
 .gate-err { color: var(--bad) !important; }
+
+/* A key that can read but not write. Same shape as the other badges, but not
+   green: nothing is wrong, yet it is not the full dashboard either. */
+.badge.ro { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }

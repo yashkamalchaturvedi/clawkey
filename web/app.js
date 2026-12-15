@@ -8,6 +8,12 @@ const TOKEN = params.get("t") ?? "";
 if (params.has("t")) history.replaceState(null, "", location.pathname);
 
 let STATE = null;
+
+// What this agent's key may do. The server sends null when it could not read
+// the grants, and the demo backend sends nothing at all; both mean "assume it
+// can", because hiding a control on a guess is worse than letting the vault
+// refuse. A read-only pairing is the case this exists for.
+const can = (permission) => !STATE?.permissions || STATE.permissions.includes(permission);
 let SELECTED = null;
 let VERSIONS = null;
 let FILTER = "all";
@@ -191,8 +197,10 @@ const bucketOf = (entry) => entry.rotation.state;
 
 function renderSidebar() {
   const mode = $("mode");
-  mode.textContent = STATE.mode === "demo" ? "Demo" : "Live";
-  mode.className = `badge ${STATE.mode === "demo" ? "demo" : "live"}`;
+  const readOnly = STATE.mode !== "demo" && !can("write");
+  mode.textContent = STATE.mode === "demo" ? "Demo" : readOnly ? "Read only" : "Live";
+  mode.className = `badge ${STATE.mode === "demo" ? "demo" : readOnly ? "ro" : "live"}`;
+  $("add-btn").hidden = !can("write");
 
   const card = $("vault-card");
   card.replaceChildren();
@@ -412,6 +420,7 @@ function renderDetail() {
   const rotate = document.createElement("button");
   rotate.className = "btn primary small";
   rotate.textContent = "Rotate";
+  rotate.hidden = !can("write");
   rotate.addEventListener("click", () => openRotate(entry));
   const reveal = document.createElement("button");
   reveal.className = "btn small";
@@ -458,12 +467,14 @@ function renderDetail() {
   history.append(list);
   renderVersions(entry);
 
-  const danger = section(pane, "Danger zone");
-  const del = document.createElement("button");
-  del.className = "btn danger small";
-  del.textContent = "Delete credential";
-  del.addEventListener("click", () => openDelete(entry));
-  danger.append(del);
+  if (can("delete")) {
+    const danger = section(pane, "Danger zone");
+    const del = document.createElement("button");
+    del.className = "btn danger small";
+    del.textContent = "Delete credential";
+    del.addEventListener("click", () => openDelete(entry));
+    danger.append(del);
+  }
 }
 
 function renderVersions(entry) {
@@ -490,7 +501,7 @@ function renderVersions(entry) {
     time.textContent = ago(version.created_at);
     time.title = stamp(version.created_at);
     li.append(v, tag, time);
-    if (!isLive && !version.disabled) {
+    if (!isLive && !version.disabled && can("write")) {
       const off = icon("ban", `Disable v${version.version}`);
       off.addEventListener("click", async () => {
         try {
@@ -563,12 +574,11 @@ function openMenu(anchor, entry) {
   const menu = $("menu");
   menu.replaceChildren();
   const items = [
-    ["Rotate…", () => openRotate(entry)],
+    ...(can("write") ? [["Rotate…", () => openRotate(entry)]] : []),
     ["Reveal value", () => select(entry.name, { reveal: true })],
     ["Copy value", () => copyValue(entry)],
     ["Version history", () => select(entry.name)],
-    [null],
-    ["Delete…", () => openDelete(entry), "danger"],
+    ...(can("delete") ? [[null], ["Delete…", () => openDelete(entry), "danger"]] : []),
   ];
   for (const [label, action, cls] of items) {
     if (!label) { menu.append(document.createElement("hr")); continue; }

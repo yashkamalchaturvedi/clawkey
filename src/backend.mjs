@@ -21,6 +21,27 @@ export function liveBackend(ctx) {
   let vaultPromise = null;
   const vault = () => (vaultPromise ??= resolveVault(ctx));
 
+  // What this agent's key is actually allowed to do, so the dashboard can stop
+  // offering buttons that the vault will refuse. Asked once per process. If the
+  // grants cannot be read, assume full access: hiding controls on a guess would
+  // be worse than letting the server say no.
+  let permissionsPromise = null;
+  const permissions = () =>
+    (permissionsPromise ??= (async () => {
+      try {
+        const v = await vault();
+        const grants = await client.access.listGrants(v.id);
+        if (grants.error) return null;
+        const mine = (grants.data.policies ?? []).filter(
+          (p) => p.principal_id === ctx.creds.agent_id && (p.effect ?? "allow") === "allow",
+        );
+        if (mine.length === 0) return null;
+        return [...new Set(mine.flatMap((p) => p.permissions ?? []))];
+      } catch {
+        return null;
+      }
+    })());
+
   const metadataFrom = (input, previous = {}) => {
     const metadata = { ...previous, managed_by: "clawkey" };
     if (input.every !== undefined && input.every !== null && input.every !== "") {
@@ -60,6 +81,7 @@ export function liveBackend(ctx) {
         vault: v,
         prefix: config.prefix,
         agent: { id: ctx.creds.agent_id, source: ctx.creds.source },
+        permissions: await permissions(),
         base_url: config.base_url,
         entries: entries.map(describe),
       };
