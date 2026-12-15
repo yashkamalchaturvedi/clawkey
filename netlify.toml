@@ -1,5 +1,13 @@
-# Hosts the demo dashboard only: static files, no vault, no credentials.
-# The real dashboard is local-only by design; see README.
+# Two deployments from one repo, chosen by CLAWKEY_BUILD in the Netlify UI.
+#
+#   unset / anything else   the demo: static files, no vault, no function,
+#                           connect-src 'none'
+#   live                    the real dashboard, behind the password in
+#                           CLAWKEY_WEB_PASSWORD, talking to the function in
+#                           netlify/functions/api.mjs
+#
+# The live build needs five environment variables set as well; without them the
+# function answers 503 and names the ones that are missing. See the README.
 
 [build]
   command = "node build-static.mjs"
@@ -7,3 +15,7 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

@@ -30,27 +30,68 @@ or **Copy**, and hides itself again after 20 seconds.
 
 ## Hosting
 
-Only the demo is published, and that is deliberate. `clawkey serve` holds an
-agent key with `read, write, delete` on your vault and binds to `127.0.0.1`;
-that locality is the security property. A public URL with that key behind it is
-the thing this tool exists to avoid.
+One repo, two deployments, chosen by `CLAWKEY_BUILD` on the host.
 
-Demo mode is a fixture in memory with no network and no credentials, so it
-builds to static files:
+### The demo (default)
+
+Static files with the demo backend running inside the page. No vault, no
+credentials, no function, and `connect-src 'none'`, so the page provably cannot
+call anything.
 
 ```bash
 node build-static.mjs                  # -> dist/
-node demo/serve-dist.mjs               # preview it with the real headers
+node demo/serve-dist.mjs               # preview with the real headers
 ```
 
-The build refuses to ship any file that imports a `node:` built-in, so the page
-cannot quietly grow a server dependency. `netlify.toml` builds it on push and
-the published headers set `connect-src 'none'`, so the page provably cannot call
-anything.
+On Netlify: **Add new site -> Import an existing project -> GitHub -> clawkey**.
+Nothing to fill in.
 
-First time: on Netlify, **Add new site -> Import an existing project -> GitHub
--> clawkey**. Nothing to fill in and no environment variables, since the demo
-has no secrets to give it.
+### The live dashboard
+
+`CLAWKEY_BUILD=live` builds the real thing instead: the page talks to
+[`netlify/functions/api.mjs`](netlify/functions/api.mjs), which holds the agent
+key and serves the same routes as `clawkey serve`.
+
+**Read this before deploying it.** Anyone with the URL and the password can read
+and rotate your real API keys. The agent key sits in the function's environment,
+so a mistake there is a mistake about your whole `apikeys/**` folder. The page is
+marked `noindex`, but that is politeness, not a control. If you would not give
+someone your keys, do not give them this URL and password.
+
+What the function does do:
+
+- The agent key stays in the environment. It is never sent to the browser,
+  never written to a file, and never put in an error message.
+- Every route but `login` needs a session cookie, which is an expiry plus an
+  HMAC of it. `HttpOnly`, `Secure`, `SameSite=Strict`, twelve hours.
+- The password is compared in constant time, and a wrong one gets a generic
+  failure and no cookie.
+- A value is returned by `reveal` only. `state` never carries one.
+
+Five variables, all set on the host, none in this repo:
+
+| Variable | What it is |
+|---|---|
+| `CLAWKEY_BUILD` | `live` |
+| `CLAWKEY_WEB_PASSWORD` | the password the page asks for |
+| `CLAWKEY_SESSION_SECRET` | any long random string; signs the session cookie |
+| `ONECLAW_AGENT_ID` | from `~/.clawkey/agent.json` |
+| `ONECLAW_AGENT_API_KEY` | from `~/.clawkey/agent.json` |
+| `CLAWKEY_VAULT_ID` | from `~/.clawkey/config.json`. Required: resolving the vault by name would try to cache the id to a read-only disk |
+
+Miss any and the function answers `503` naming the ones it wants. Try it before
+you push:
+
+```bash
+CLAWKEY_BUILD=live node build-static.mjs dist-live
+CLAWKEY_WEB_PASSWORD=… CLAWKEY_SESSION_SECRET=… ONECLAW_AGENT_ID=… \
+ONECLAW_AGENT_API_KEY=… CLAWKEY_VAULT_ID=… \
+  node demo/serve-dist.mjs 7433 --dir dist-live --api
+```
+
+If you want a smaller blast radius, pair a second agent with `read` only and
+give the deployment that key instead. It costs you the rotate and delete buttons
+and nothing else.
 
 ## Why a vault instead of `.env`
 

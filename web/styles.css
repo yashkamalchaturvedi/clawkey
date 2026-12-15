@@ -482,3 +482,33 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-vi
   .head-actions .btn { flex: 1; }
   .search { flex: 1 1 auto; }
 }
+
+/* The hosted deployment's password gate. Inert anywhere else: nothing adds
+   .gate to the page unless the server answered 401 with login: true. */
+.gate {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+.gate-card {
+  width: min(360px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 24px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow);
+}
+.gate-card h2 { margin: 0; font-size: 17px; }
+.gate-card p { margin: 0; font-size: 13px; color: var(--dim); }
+.gate-card label { margin-top: 6px; font-size: 12px; color: var(--faint); }
+.gate-card input {
+  padding: 9px 11px; border-radius: 8px; font-size: 14px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+}
+.gate-card input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.gate-card button {
+  margin-top: 6px; padding: 9px 14px; border-radius: 8px; border: 0;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  background: var(--ink); color: var(--bg);
+}
+.gate-card button:disabled { opacity: .55; cursor: default; }
+.gate-err { color: var(--bad) !important; }

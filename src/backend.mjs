@@ -8,6 +8,7 @@
 import { randomBytes } from "node:crypto";
 import { listEntries, resolveVault, unwrap, ClawkeyError } from "./client.mjs";
 import { toPath, toName, serviceOf } from "./paths.mjs";
+import { generateValue } from "./random.mjs";
 import { count, describe, setTrace, short } from "./shape.mjs";
 
 export { takeTrace } from "./shape.mjs";

@@ -1,16 +1,27 @@
 #!/usr/bin/env node
-// Build the hosted demo: the same dashboard, with the demo backend running in
-// the page instead of behind a server. No vault, no agent key, no functions,
-// the output is plain static files, which is the only honest way to host this.
+// Build the page that gets hosted. Two shapes:
 //
-//   node build-static.mjs [outdir]        default: dist
+//   node build-static.mjs [outdir]           the demo: the demo backend runs
+//                                            inside the page, no vault, no
+//                                            network, nothing to leak
+//   node build-static.mjs --live [outdir]    the real dashboard, talking to
+//                                            netlify/functions/api.mjs, which
+//                                            holds the agent key and demands a
+//                                            password
+//
+// --live is a private admin page for one person. It is marked noindex, it drops
+// the explainer the demo carries, and it needs the five environment variables
+// listed in the README set on the host. CLAWKEY_BUILD=live does the same thing,
+// so the choice can live in Netlify rather than in this file.
 
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const out = join(root, process.argv[2] ?? "dist");
+const args = process.argv.slice(2);
+const live = args.includes("--live") || process.env.CLAWKEY_BUILD === "live";
+const out = join(root, args.find((a) => !a.startsWith("--")) ?? "dist");
 
 // Everything the demo backend needs. Each of these is browser-safe by
 // construction: no node: imports, no filesystem, no SDK.
@@ -22,12 +33,16 @@ const repo = (pkg.repository?.url ?? "").replace(/^git\+/, "").replace(/\.git$/,
 await rm(out, { recursive: true, force: true });
 await mkdir(join(out, "lib"), { recursive: true });
 
-for (const file of LIB) {
-  const source = await readFile(join(root, "src", file), "utf8");
-  if (/from "node:/.test(source)) throw new Error(`${file} imports a node: built-in, so it cannot ship to the browser`);
-  await writeFile(join(out, "lib", file), source);
+// The demo backend ships only to the demo. The live page talks to a function,
+// so shipping a fake vault beside it would just be something else to confuse.
+if (!live) {
+  for (const file of LIB) {
+    const source = await readFile(join(root, "src", file), "utf8");
+    if (/from "node:/.test(source)) throw new Error(`${file} imports a node: built-in, so it cannot ship to the browser`);
+    await writeFile(join(out, "lib", file), source);
+  }
+  await cp(join(root, "web", "lib", "local-api.js"), join(out, "lib", "local-api.js"));
 }
-await cp(join(root, "web", "lib", "local-api.js"), join(out, "lib", "local-api.js"));
 await cp(join(root, "web", "styles.css"), join(out, "styles.css"));
 await cp(join(root, "web", "app.js"), join(out, "app.js"));
 for (const icon of ["logo.svg", "favicon-32.png", "apple-touch-icon.png", "icon-512.png"]) {
@@ -35,10 +50,13 @@ for (const icon of ["logo.svg", "favicon-32.png", "apple-touch-icon.png", "icon-
 }
 
 let html = await readFile(join(root, "web", "index.html"), "utf8");
-html = html.replace('<html lang="en">', '<html lang="en" data-mode="static">');
+if (!live) html = html.replace('<html lang="en">', '<html lang="en" data-mode="static">');
 html = html.replace(
   "<title>clawkey: API keys in the 1Claw vault</title>",
-  `<title>clawkey: API key manager for 1Claw</title>
+  live
+    ? `<title>clawkey</title>
+<meta name="robots" content="noindex, nofollow">`
+    : `<title>clawkey: API key manager for 1Claw</title>
 <meta name="description" content="A CLI and dashboard for organising and rotating API keys stored in a 1Claw vault. This page is a self-contained demo: no vault, no network.">
 <meta name="robots" content="index, follow">`,
 );
@@ -76,7 +94,7 @@ const intro = `
   <p class="demo-caption">Below is the real screen, with made-up data. No vault, no network calls.</p>
 </section>
 `;
-html = html.replace('<div class="app">', `${intro}<div class="app">`);
+if (!live) html = html.replace('<div class="app">', `${intro}<div class="app">`);
 
 // A page that just stops at the end of a table looks unfinished.
 const footer = `
@@ -86,10 +104,11 @@ const footer = `
   <span class="foot-links">${repo ? `<a href="${repo}">GitHub</a><a href="${repo}#readme">Docs</a><a href="${repo}/blob/main/LICENSE">MIT</a>` : ""}</span>
 </footer>
 `;
-html = html.replace("</body>", `${footer}</body>`);
+if (!live) html = html.replace("</body>", `${footer}</body>`);
 await writeFile(join(out, "index.html"), html);
 
-await writeFile(
+// All of this styles the explainer and the footer, which only the demo has.
+if (!live) await writeFile(
   join(out, "styles.css"),
   (await readFile(join(out, "styles.css"), "utf8")) +
     `
@@ -205,17 +224,21 @@ body { min-height: 100%; display: flex; flex-direction: column; }
 `,
 );
 
-// No scripts from anywhere else, and connect-src 'none' makes it impossible for
-// this page to call out even if something tried.
+// The demo gets connect-src 'none', which makes it provably unable to call
+// anything. The live page has to reach its own function, so it gets 'self' and
+// not a byte more: still no third-party script, style, frame or form target.
+const connect = live ? "'self'" : "'none'";
 await writeFile(
   join(out, "_headers"),
   `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ${connect}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
-`,
+${live ? "  Cache-Control: no-store\n" : ""}`,
 );
 
 console.log(`built ${out}`);
-console.log(`  ${LIB.length + 1} modules, 3 assets, no server`);
+console.log(live
+  ? "  live mode: talks to /api/*, needs the function and its environment"
+  : `  demo mode: ${LIB.length + 1} modules, no server, no vault`);

@@ -55,15 +55,68 @@ const call = document.documentElement.dataset.mode === "static"
   ? (await import("./lib/local-api.js")).localCall
   : httpCall;
 
-async function api(path, options = {}) {
+async function api(path, options = {}, retried = false) {
   const { ok, status, data } = await call(path, options);
   if (Array.isArray(data.trace)) data.trace.forEach((line) => logLine(line, "call"));
   if (!ok) {
+    // Only the hosted deployment ever sends this; locally and in the demo
+    // nothing sets `login`, so none of the sign-in code below runs.
+    if (status === 401 && data.login && !retried) {
+      await signIn();
+      return api(path, options, true);
+    }
     const message = data.error || `request failed (${status})`;
     logLine(message, "err");
     throw new Error(message);
   }
   return data;
+}
+
+// Blocks until the password is accepted. Resolves once, then every queued call
+// retries against the session cookie the server has just set.
+let signInPromise = null;
+function signIn() {
+  return (signInPromise ??= new Promise((resolve) => {
+    const wrap = document.createElement("div");
+    wrap.className = "gate";
+    wrap.innerHTML = `
+      <form class="gate-card">
+        <h2>clawkey</h2>
+        <p>This dashboard is connected to a real 1Claw vault.</p>
+        <label for="gate-pass">Password</label>
+        <input id="gate-pass" type="password" autocomplete="current-password" required>
+        <p class="gate-err" hidden></p>
+        <button type="submit">Sign in</button>
+      </form>`;
+    document.body.append(wrap);
+    const form = wrap.querySelector("form");
+    const field = wrap.querySelector("#gate-pass");
+    const error = wrap.querySelector(".gate-err");
+    field.focus();
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      error.hidden = true;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const res = await fetch("api/login", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ password: field.value }),
+        });
+        if (!res.ok) throw new Error("that password was not accepted");
+        wrap.remove();
+        signInPromise = null;
+        resolve();
+      } catch (err) {
+        error.textContent = err.message;
+        error.hidden = false;
+        field.select();
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }));
 }
 
 function logLine(text, kind) {
