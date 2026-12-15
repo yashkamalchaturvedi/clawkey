@@ -399,70 +399,27 @@ Every read, write and rotation is recorded in 1Claw's audit trail, which you can
 query from the dashboard with your user account. (Agent tokens deliberately
 cannot read the org audit log, so `clawkey` does not try to.)
 
-## The videos
+## Demo footage
 
-Two cuts ship with the project, both built from footage of the real tool
-against a real vault:
-
-| File | Length | What it is |
-|---|---|---|
-| `demo/video/clawkey-explainer.mp4` | 60s | The full walk-through: list, add, rotate, history, exec, the 1Claw vault and agent, the dashboard, doctor |
-| `demo/video/clawkey-trailer.mp4` | 20s | The short version, for a post |
-
-Captions are burned in. [`demo/video/NARRATION.md`](demo/video/NARRATION.md)
-has the same words timed to each shot, if you want to record a voice over the
-top instead.
-
-The terminal is not a re-enactment. `demo/record.py` runs the commands in
-`demo/video-session.txt` inside a real pty against your own vault and saves
-every byte with a timestamp; the video replays that transcript. The writes in
-it go to a throwaway credential that the last line deletes, so recording does
-not disturb anything you keep.
+`demo/video/` holds a 60 second explainer and a 20 second trailer. Neither is a
+re-enactment: `record.py` runs the commands in `demo/video-session.txt` inside a
+real pty against your vault and saves every byte with a timestamp, and the video
+replays that transcript. Its writes go to a throwaway credential that the last
+line deletes, so re-recording leaves the vault as it found it.
 
 ```bash
+sh demo/seed.sh seed                              # known state to film
 python3 demo/record.py demo/video-session.txt demo/video/session.json
-node demo/video/capture.mjs            # screenshots of the live dashboard
-node demo/video/make-video.mjs explainer
-node demo/video/make-video.mjs trailer
+node demo/video/capture.mjs                       # dashboard screenshots
+node demo/video/make-video.mjs explainer          # and `trailer`
 ```
 
-| File | What it does |
-|---|---|
-| [`demo/video/shots.mjs`](demo/video/shots.mjs) | The edit: each scene's source, length and caption. `from` is a second offset into the recording |
-| [`demo/video/capture.mjs`](demo/video/capture.mjs) | Starts `clawkey serve` and photographs the real dashboard, then does the same in `--demo` mode |
-| [`demo/video/make-video.mjs`](demo/video/make-video.mjs) | Composes every frame in Chrome and encodes with ffmpeg |
+The edit, including every caption, is `demo/video/shots.mjs`. Anything that
+identifies the account is masked before it reaches a frame: the home directory,
+and any vault or agent UUID. If you re-shoot, check the masking still catches
+it before publishing.
 
-Both scripts mask anything that identifies the account before it reaches a
-frame: the home directory, and any vault or agent UUID, shortened to the same
-eight characters the dashboard already shows. If you re-shoot anything, check
-that the masking still catches it before you publish.
-
-## Recording a demo
-
-[`demo/VIDEO-SCRIPT.md`](demo/VIDEO-SCRIPT.md) is a shot-by-shot script for a
-two-minute screen recording: seven scenes, the exact commands to type, what to
-say over each one, and a 90-second cut. It ends with a table of what to do if a
-command misbehaves mid-take.
-
-```bash
-sh demo/seed.sh seed     # five demo credentials, all generated, no real keys
-sh demo/seed.sh clean    # remove them again
-```
-
-There is also a scripted GIF pipeline, if you ever want one unattended:
-
-| File | What it does |
-|---|---|
-| [`demo/record.py`](demo/record.py) | Runs bash inside a pty, types `demo/session.txt` character by character, waits for the shell prompt between commands, and saves every byte with a timestamp to `demo/session.json` |
-| [`demo/terminal.mjs`](demo/terminal.mjs) | A small terminal emulator (SGR colour, `\r`, `\b`, erase, clear) that replays the transcript into screen snapshots |
-| [`demo/make-gif.mjs`](demo/make-gif.mjs) | Renders one frame per 1/10 s with the installed Chrome, caps long idle gaps, and assembles the GIF with ffmpeg |
-
-```bash
-make demo     # record demo/session.txt against your vault, then build the GIF
-```
-
-Needs Python 3, ffmpeg, and Google Chrome (set `CHROME_PATH` if it is somewhere
-unusual). `DEMO_FPS` and `DEMO_MAX_GAP` tune the result.
+Needs Python 3, ffmpeg and Chrome (set `CHROME_PATH` if it is somewhere unusual).
 
 ## Project layout
 
@@ -479,10 +436,9 @@ src/backend.mjs          what the dashboard calls: live vault, or demo fixtures
 web/                     the dashboard page (no framework, no build step)
 web/logo.svg             the mark, and the 32/180/512px icons beside it
 build-static.mjs         builds dist/: the hosted demo, with no live vault in it
-demo/VIDEO-SCRIPT.md     shot-by-shot script for a 2 minute screen recording
 demo/seed.sh             put the vault folder into a good state for a take
 demo/record.py           record a real shell session into a timed transcript
-demo/video/              the two films, their edit, and how they were made
+demo/video/              the two videos, their edit, and how they were made
 demo/serve-dist.mjs      serve dist/ locally with the production headers applied
 ```
 
