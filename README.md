@@ -381,24 +381,6 @@ Every read, write and rotation is recorded in 1Claw's audit trail, which you can
 query from the dashboard with your user account. (Agent tokens deliberately
 cannot read the org audit log, so `clawkey` does not try to.)
 
-## Demo footage
-
-`demo/video/` holds a 60 second explainer and a 20 second trailer. The terminal
-in them is a real session: `record.py` runs `demo/video-session.txt` in a pty
-against your vault and the video replays that transcript. Its writes go to a
-throwaway credential the last line deletes.
-
-```bash
-sh demo/seed.sh seed                              # known state to film
-python3 demo/record.py demo/video-session.txt demo/video/session.json
-node demo/video/capture.mjs                       # dashboard screenshots
-node demo/video/make-video.mjs explainer          # and `trailer`
-```
-
-The edit and every caption is `demo/video/shots.mjs`. The home directory and any
-vault or agent UUID are masked before reaching a frame. Needs Python 3, ffmpeg
-and Chrome.
-
 ## Project layout
 
 ```
@@ -414,10 +396,9 @@ src/backend.mjs          what the dashboard calls: live vault, or demo fixtures
 web/                     the dashboard page (no framework, no build step)
 web/logo.svg             the mark, and the 32/180/512px icons beside it
 build-static.mjs         builds dist/: the hosted demo, with no live vault in it
-demo/seed.sh             put the vault folder into a good state for a take
-demo/record.py           record a real shell session into a timed transcript
-demo/video/              the two videos, their edit, and how they were made
-demo/serve-dist.mjs      serve dist/ locally with the production headers applied
+demo/seed.sh             put the vault folder into a known state to show someone
+demo/shot.mjs            retake demo/dashboard.png
+demo/serve-dist.mjs      serve a build locally with the production headers applied
 ```
 
 ## Troubleshooting

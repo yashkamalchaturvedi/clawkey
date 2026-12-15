@@ -15,6 +15,12 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # CLAWKEY_BUILD's value is the word "live", which the page naturally contains
+  # a dozen times over: a badge, a CSS class, "Live version is v2". Netlify's
+  # secrets scanner compares env values against the output, so it matched its
+  # own build flag. This is the one key it must not scan; the real secrets stay
+  # scanned, which is what catches a genuine mistake.
+  SECRETS_SCAN_OMIT_KEYS = "CLAWKEY_BUILD"
 
 [functions]
   directory = "netlify/functions"
